@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Swing Desk">
+<meta name="theme-color" content="#0a0e13">
+<title>Swing Desk — US Equity Swing Trading Dashboard</title>
+<style>
+:root{--fs:1.2;
+--bg:#0a0e13;--panel:#10161e;--panel2:#151c26;--line:#1f2935;--line2:#2b3747;--text:#e7edf4;--muted:#97a5b7;--faint:#627083;
+--accent:#5aa2ff;--up:#2fc07f;--dn:#f2625f;--warn:#e8b23e;--vio:#a58cf6;--cyan:#3fcfe0;
+--upbg:rgba(47,192,127,.14);--dnbg:rgba(242,98,95,.14);--warnbg:rgba(232,178,62,.13);--accbg:rgba(90,162,255,.15);
+--h1:rgba(47,192,127,.36);--h2:rgba(47,192,127,.23);--h3:rgba(47,192,127,.12);--h4:rgba(47,192,127,.05);
+--q-lead:var(--up);--q-emerg:var(--accent);--q-cool:var(--warn);--q-fade:var(--dn);
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--tipbg:rgba(8,12,18,.96)}
+html[data-theme=light]{
+--bg:#f3f5f8;--panel:#ffffff;--panel2:#f6f8fb;--line:#e4e9f0;--line2:#d3dbe6;--text:#111821;--muted:#566476;--faint:#8b97a8;
+--accent:#1f6feb;--up:#12864f;--dn:#c9372f;--warn:#9a6400;--vio:#6a4bd6;--cyan:#0b8394;
+--upbg:rgba(18,134,79,.10);--dnbg:rgba(201,55,47,.10);--warnbg:rgba(154,100,0,.10);--accbg:rgba(31,111,235,.10);
+--h1:rgba(18,134,79,.30);--h2:rgba(18,134,79,.19);--h3:rgba(18,134,79,.10);--h4:rgba(18,134,79,.04);--tipbg:rgba(17,24,33,.95)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-size:calc(13px*var(--fs));line-height:1.45;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+#app{display:grid;grid-template-columns:218px minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"top top" "side rib" "side main";min-height:100vh}
+header.top{grid-area:top;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:9px 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.logo{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--vio));color:#fff;font-weight:800;font-size:calc(13px*var(--fs))}
+.brand b{font-size:calc(15px*var(--fs));letter-spacing:.01em}.brand .sub{color:var(--faint);font-size:calc(11.5px*var(--fs))}
+.fresh{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;font-size:calc(11px*var(--fs));color:var(--muted);cursor:pointer;background:var(--panel)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--faint)}
+.dot.g{background:var(--up)}.dot.a{background:var(--warn)}.dot.r{background:var(--dn)}
+.samp{background:var(--warnbg);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);font-weight:700;letter-spacing:.04em;font-size:calc(10.5px*var(--fs));padding:3px 8px;border-radius:6px;cursor:pointer}
+.tools{display:flex;gap:8px;align-items:center}
+.ibtn{border:1px solid var(--line2);background:var(--panel);border-radius:8px;width:32px;height:30px;cursor:pointer;color:var(--muted)}
+nav.side{grid-area:side;position:sticky;top:49px;height:calc(100vh - 49px);display:flex;flex-direction:column;gap:2px;padding:12px 10px;border-right:1px solid var(--line);background:var(--bg)}
+nav.side button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--muted);text-align:left}
+nav.side button .ic{width:18px;text-align:center;font-size:calc(14px*var(--fs))}
+.lbsh{display:none}
+nav.side button small{display:block;font-size:calc(10.5px*var(--fs));color:var(--faint)}
+nav.side button:hover{background:var(--panel2)}
+nav.side button.on{background:var(--accbg);color:var(--text)}
+nav.side .navfoot{margin-top:auto;font-size:calc(10.5px*var(--fs));color:var(--faint);padding:8px 10px;line-height:1.5}
+.ribbon{grid-area:rib;display:flex;gap:8px;padding:10px 20px 0;overflow-x:auto;scrollbar-width:none}
+.rb{flex:1 0 auto;min-width:132px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}
+.rb:hover{border-color:var(--line2)}
+.rb .k{font-size:calc(10px*var(--fs));letter-spacing:.07em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.rb .v{font-size:calc(16px*var(--fs));font-weight:700;white-space:nowrap}
+.rb .s{font-size:calc(11px*var(--fs));color:var(--muted);white-space:nowrap}
+.minibar{height:4px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.minibar i{display:block;height:100%;border-radius:3px}
+main{grid-area:main;padding:14px 20px 48px;min-width:0}
+.ph{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
+.ph h2{margin:0;font-size:calc(20px*var(--fs));letter-spacing:-.01em}
+.ph .hz2{color:var(--faint);font-size:calc(13px*var(--fs));font-weight:500;margin-left:6px}
+.ph p{margin:0;color:var(--muted);font-size:calc(12.5px*var(--fs));flex-basis:100%}
+.grid{display:grid;gap:14px}
+.g12{grid-template-columns:repeat(12,minmax(0,1fr))}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:1280px){.s3{grid-column:span 6}.s4,.s5{grid-column:span 6}.s7,.s8{grid-column:span 12}}
+@media(max-width:520px){.brand>div{display:none}}
+@media(max-width:820px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-width:0}
+.card>h3,.ch{margin:0 0 10px;font-size:calc(11.5px*var(--fs));letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hz{font-size:calc(11px*var(--fs));color:var(--faint);text-transform:none;letter-spacing:0;font-weight:500}
+.ch .more,.card>h3 .more{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--accent);cursor:pointer;font-size:calc(11.5px*var(--fs));background:none;border:0;padding:0}
+.cap{color:var(--faint);font-size:calc(11.5px*var(--fs));margin:-4px 0 8px}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:calc(12px*var(--fs));white-space:nowrap}
+.seg button.on{background:var(--accbg);color:var(--text);font-weight:600}
+.fbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:14px}
+.fbar .lbl{font-size:calc(10.5px*var(--fs));letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.fbar .sep{width:1px;height:22px;background:var(--line)}
+.inp{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;color:var(--text);font:inherit;min-width:160px}
+.inp:focus{outline:none;border-color:var(--accent)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);font-size:calc(11.5px*var(--fs));color:var(--muted);background:transparent;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:var(--accent);color:var(--text);background:var(--accbg)}
+.tgl{display:inline-flex;align-items:center;gap:6px;font-size:calc(12px*var(--fs));color:var(--muted);cursor:pointer;border:0;background:none;padding:0}
+.tgl .sw{width:28px;height:16px;border-radius:9px;background:var(--line2);position:relative;transition:.15s}
+.tgl .sw:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s}
+.tgl.on .sw{background:var(--accent)}.tgl.on .sw:after{left:14px}
+.clr{margin-left:auto;font-size:calc(12px*var(--fs));color:var(--accent);background:none;border:0;cursor:pointer}
+.tk{font-family:var(--mono);font-weight:700;font-size:calc(11.5px*var(--fs));padding:2px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--line2);color:var(--text);cursor:pointer;white-space:nowrap}
+.tk:hover{border-color:var(--accent)}
+.tk small{color:var(--faint);font-weight:500;margin-left:3px;font-size:calc(10.5px*var(--fs))}
+.tag{display:inline-block;font-size:calc(10.5px*var(--fs));padding:1px 7px;border-radius:4px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--dn)}.eq{color:var(--faint)}.wn{color:var(--warn)}.mut{color:var(--muted)}.fnt{color:var(--faint)}
+.d{font-weight:650;font-size:calc(12px*var(--fs));white-space:nowrap}
+.t-zh{color:var(--muted)}
+body.lang-both .t-zh{display:block;font-size:calc(12.5px*var(--fs));margin-top:1px}
+.pend-zh{font-size:calc(10px*var(--fs));color:var(--warn);border:1px dashed color-mix(in srgb,var(--warn) 55%,transparent);border-radius:4px;padding:0 4px;white-space:nowrap;display:inline-block}
+body.lang-both .pend-zh{margin-top:2px}
+.tblw{overflow:auto;max-height:70vh;border-radius:8px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:right;font-weight:600;color:var(--muted);font-size:calc(11px*var(--fs));padding:7px 7px;border-bottom:1px solid var(--line2);white-space:nowrap;user-select:none}
+.tbl th.s{cursor:pointer}.tbl th.s:hover{color:var(--text)}
+.tbl th .ar{color:var(--accent)}
+.tbl td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+.tbl .l{text-align:left}.tbl .c{text-align:center}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--panel2)}
+.tbl td.wrap{white-space:normal;min-width:240px}
+.tbl td:first-child,.tbl th:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+.tbl th:first-child{z-index:2}
+.tbl tr.click:hover td:first-child{background:var(--panel2)}
+.tbl tfoot td{font-weight:700;border-top:1px solid var(--line2)}
+.rkc{display:inline-block;min-width:30px;padding:2px 5px;border-radius:5px;text-align:center;font-weight:600}
+.h1{background:var(--h1)}.h2{background:var(--h2)}.h3{background:var(--h3)}.h4{background:var(--h4)}
+.gname{font-weight:600}.gsec{color:var(--faint);font-size:calc(11px*var(--fs))}
+.row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);min-width:0}
+.row:last-child{border-bottom:0}
+.row.click{cursor:pointer;border-radius:6px}.row.click:hover{background:var(--panel2)}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .hl{flex:1;min-width:0;font-size:calc(12.5px*var(--fs))}
+.row .chips{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tkr{font-family:var(--mono);font-weight:700;min-width:3.9em}
+.gp{font-family:var(--mono);font-weight:700;min-width:4.9em;text-align:right}
+.hero{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap;margin-bottom:14px}
+.hero .hl{flex:1 1 420px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+.hero .kick{font-size:calc(11px*var(--fs));letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.hero h1{margin:4px 0 6px;font-size:calc(22px*var(--fs));letter-spacing:-.01em}
+.hero .lines{color:var(--muted);font-size:calc(12.5px*var(--fs));display:grid;gap:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-weight:700;font-size:calc(12px*var(--fs))}
+.pill.g{background:var(--upbg);color:var(--up)}.pill.a{background:var(--warnbg);color:var(--warn)}.pill.r{background:var(--dnbg);color:var(--dn)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1100px){.cols2{grid-template-columns:1fr}}
+.cc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);margin-bottom:9px}
+.cc.pend{border-style:dashed;border-color:color-mix(in srgb,var(--warn) 65%,transparent)}
+.cc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cc-top .nmx{color:var(--faint);font-size:calc(11.5px*var(--fs));max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-top .meta{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--faint);font-size:calc(11px*var(--fs))}
+.gapbar{position:relative;font-weight:750;font-family:var(--mono);padding:2px 8px;border-radius:5px;min-width:70px;text-align:right;overflow:hidden;font-size:calc(12.5px*var(--fs))}
+.gapbar i{position:absolute;top:0;bottom:0;left:0;opacity:.22;border-radius:5px}
+.gapbar span{position:relative}
+.cc-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.cc-head{margin-top:6px;font-size:calc(13px*var(--fs));line-height:1.45}
+.cc details summary{cursor:pointer;color:var(--faint);font-size:calc(11.5px*var(--fs));margin-top:6px;list-style:none;user-select:none}
+.cc details summary::-webkit-details-marker{display:none}
+.cc details summary:before{content:"▸ ";}
+.cc details[open] summary:before{content:"▾ ";}
+.cc .det{margin-top:6px;font-size:calc(12.5px*var(--fs));color:var(--text);border-left:2px solid var(--line2);padding-left:9px}
+.cc .ctx{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:calc(11.5px*var(--fs));color:var(--muted)}
+.cc .ctx span{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 7px}
+.pendbox{margin-top:8px;background:var(--warnbg);color:var(--warn);font-size:calc(11.5px*var(--fs));padding:5px 9px;border-radius:6px}
+.srcs{display:inline-flex;gap:2px}
+.srcs i{font-style:normal;font-size:calc(9.5px*var(--fs));font-weight:800;width:17px;height:17px;display:inline-grid;place-items:center;border-radius:4px;border:1px solid var(--line2);color:var(--faint)}
+.srcs i.on{background:var(--accbg);color:var(--accent);border-color:transparent}
+.colh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:700;font-size:calc(13px*var(--fs))}
+.colh .n{color:var(--faint);font-weight:500;font-size:calc(12px*var(--fs))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.kpi .k{font-size:calc(10.5px*var(--fs));letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.kpi .v{font-size:calc(20px*var(--fs));font-weight:750;margin-top:2px}
+.kpi .s{font-size:calc(11.5px*var(--fs));color:var(--muted)}
+.chart{width:100%;position:relative}
+.card.fill{display:flex;flex-direction:column}.card.fill .chart{flex:1 1 auto}
+.chart svg{display:block;overflow:visible}
+.chart text,svg.vb text{font-family:inherit}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:calc(11.5px*var(--fs));color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bump .bl{opacity:.9;cursor:pointer}.bump:hover .bl{opacity:.22}.bump .bl:hover{opacity:1}
+.qpt{cursor:pointer}.qpt:hover circle{stroke-width:2.5}
+.trk{display:grid;grid-template-columns:var(--lw,150px) 1fr 54px;align-items:center;gap:8px;padding:4px 0;font-size:calc(12px*var(--fs))}
+.trk .bar{height:8px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.trk .bar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.trk .val{text-align:right;font-weight:650}
+.bfly{display:grid;grid-template-columns:70px 1fr 1fr 64px;gap:6px;align-items:center;font-size:calc(12px*var(--fs));padding:5px 0}
+.bfly .lb{position:relative;height:16px}
+.bfly .lb i{position:absolute;top:0;bottom:0;border-radius:3px}
+.bfly .lb span{position:absolute;top:0;font-size:calc(10.5px*var(--fs));line-height:16px;font-weight:650}
+.chk{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:calc(12.5px*var(--fs))}
+.chk:last-child{border-bottom:0}
+.chk .ok{font-weight:800}
+.ixc{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ixc .top{display:flex;align-items:baseline;gap:8px}
+.ixc .sym{font-family:var(--mono);font-weight:800;font-size:calc(15px*var(--fs))}
+.ixc .px{font-size:calc(15px*var(--fs));font-weight:700}
+.ixc .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;font-size:calc(11.5px*var(--fs))}
+.ixc .kv div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+.ixc .kv b{display:block;font-size:calc(13px*var(--fs))}
+.ddots{display:inline-flex;gap:3px;vertical-align:middle}.ddots i{width:9px;height:9px;border-radius:2px;background:var(--line2)}
+.ddots i.f{background:var(--warn)}.ddots.hot i.f{background:var(--dn)}
+.drop{border:1.5px dashed var(--line2);border-radius:10px;padding:16px;text-align:center;color:var(--muted);margin-bottom:10px;transition:.15s}
+.drop.over{border-color:var(--accent);background:var(--accbg)}
+textarea.paste{width:100%;min-height:170px;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:10px;font-size:calc(12px*var(--fs));line-height:1.45;font-family:var(--mono);resize:vertical}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:calc(12.5px*var(--fs));color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.agc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.agc .hd{display:flex;align-items:center;gap:8px}
+.agc .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:calc(10.5px*var(--fs));background:var(--accbg);color:var(--accent)}
+.agc .nm{font-weight:700}.agc .ds{font-size:calc(11.5px*var(--fs));color:var(--faint)}
+.agc .st{font-size:calc(12px*var(--fs));color:var(--muted);display:grid;gap:2px}
+.log{margin-top:10px;display:grid;gap:6px}
+.log div{padding:6px 10px;border-radius:7px;font-size:calc(12px*var(--fs))}
+.log .ok{background:var(--upbg);color:var(--up)}.log .er{background:var(--dnbg);color:var(--dn)}.log .wa{background:var(--warnbg);color:var(--warn)}
+pre.code{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:280px;overflow:auto;font-size:calc(11.5px*var(--fs));line-height:1.45;font-family:var(--mono);color:var(--muted);margin:8px 0 0}
+details.sch{border-top:1px solid var(--line);padding:8px 0}
+details.sch summary{cursor:pointer;font-weight:650}
+.fl{font-size:calc(12px*var(--fs));color:var(--muted);margin:6px 0 0;padding-left:18px}
+.fl code{font-family:var(--mono);color:var(--text);font-size:calc(11.5px*var(--fs))}
+.empty{color:var(--faint);padding:24px;text-align:center;font-size:calc(12.5px*var(--fs))}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--panel);border-left:1px solid var(--line2);transform:translateX(102%);transition:transform .22s ease;z-index:50;overflow:auto;padding:18px 18px 40px;box-shadow:-20px 0 50px rgba(0,0,0,.25)}
+.drawer.open{transform:none}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:.2s;z-index:45}
+#scrim.open{opacity:1;pointer-events:auto}
+.dh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dh h2{margin:0;font-size:calc(19px*var(--fs))}
+.dh .x{margin-left:auto}
+.dsec{margin-top:16px}
+.dsec h4{margin:0 0 6px;font-size:calc(11px*var(--fs));letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.tip{position:fixed;z-index:70;pointer-events:none;background:var(--tipbg);color:#e7edf4;border:1px solid #2b3747;border-radius:8px;padding:7px 9px;font-size:calc(11.5px*var(--fs));line-height:1.45;max-width:320px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.2s;background:var(--text);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:calc(12.5px*var(--fs));z-index:80;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.heat{display:grid;grid-template-columns:minmax(150px,1.4fr) 64px 1fr 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:calc(12px*var(--fs))}
+.heat:last-child{border-bottom:0}
+.heat.sflow{grid-template-columns:130px 60px 1fr 56px 1fr 56px}
+.dv{position:relative;height:10px;background:var(--line);border-radius:5px}
+.dv:before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line2)}
+.dv i{position:absolute;top:0;bottom:0;border-radius:5px}
+.alert{display:grid;grid-template-columns:44px 52px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:calc(12.5px*var(--fs));align-items:start}
+.alert:last-child{border-bottom:0}
+.sev{font-size:calc(10px*var(--fs));font-weight:800;padding:1px 6px;border-radius:4px;text-transform:uppercase}
+.daygrp{margin-bottom:10px}
+.daygrp .dd{font-size:calc(11px*var(--fs));letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+@media(max-width:900px){
+ .lbtxt{display:none}.lbsh{display:inline!important}
+ .ph p{display:none}.ph{margin:2px 0 10px}
+ nav.side{padding-bottom:calc(4px + env(safe-area-inset-bottom))!important}
+ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ header.top{padding-top:calc(8px + env(safe-area-inset-top))!important}
+ .inp,textarea.paste{font-size:calc(16px*var(--fs))!important}
+ .tblw{max-height:none}
+ .fbar.chiprow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .fbar.chiprow .seg{flex-wrap:nowrap;flex-shrink:0}.fbar.chiprow .chip{flex-shrink:0}
+ .fbar{padding:8px 10px}
+ .inp{min-width:0;flex:1 1 140px}
+ .heat.sflow{grid-template-columns:96px 1fr 44px 1fr 44px}.heat.sflow>:nth-child(2){display:none}
+ .heat{grid-template-columns:minmax(120px,1.4fr) 54px 1fr 1fr}
+ .cc-top .meta{margin-left:0;width:100%}
+ .card{padding:12px}
+ .drawer{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+ #fsSeg button,#langSeg button{padding:4px 7px}
+ .tools .seg{flex-wrap:nowrap}.samp{white-space:nowrap}
+ .samp .lg{display:none}
+ header.top{gap:8px}.tools{margin-left:auto;gap:6px}
+ .hero h1{font-size:calc(19px*var(--fs))}
+ .row .chips .tk:nth-child(n+2){display:none}
+ #app{grid-template-columns:1fr;grid-template-areas:"top" "rib" "main"}
+ nav.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;z-index:30;border-right:0;border-top:1px solid var(--line);padding:4px;background:var(--panel)}
+ nav.side button{flex-direction:column;gap:1px;padding:5px 4px;font-size:calc(10px*var(--fs))}
+ nav.side button small,nav.side .navfoot{display:none}
+ nav.side button .lbtxt{font-size:calc(10px*var(--fs))}
+ main{padding:12px 12px 90px}
+ .ribbon{padding:8px 12px 0}
+ header.top{padding:8px 12px}
+ .brand .sub,.fresh{display:none}
+}
+
+.asof{margin-left:auto;font-size:calc(10.5px*var(--fs));text-transform:none;letter-spacing:0;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);font-weight:600;white-space:nowrap}
+.asof.g{color:var(--up)}.asof.a{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}.asof.r{color:var(--dn);border-color:color-mix(in srgb,var(--dn) 45%,transparent);background:var(--dnbg)}
+.card>h3 .asof+.more{margin-left:10px}
+.was{font-size:calc(14px*var(--fs));color:var(--faint);font-weight:500}
+.bp{font-size:calc(14px*var(--fs));color:var(--text);margin:2px 0 8px}
+.bline{font-size:calc(14px*var(--fs));line-height:1.5;margin-bottom:10px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.mc{display:inline-flex;flex-direction:column;align-items:flex-start;padding:5px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);min-width:84px}
+.mc small{font-size:calc(10.5px*var(--fs));color:var(--faint)}.mc b{font-size:calc(15px*var(--fs))}
+.mc.up b{color:var(--up)}.mc.dn b{color:var(--dn)}
+.mchips.sm .mc{min-width:70px;padding:3px 8px}.mchips.sm .mc b{font-size:calc(13px*var(--fs))}
+table.mini{width:100%;border-collapse:collapse;font-size:calc(12.5px*var(--fs));margin-bottom:6px}
+table.mini th{font-size:calc(10.5px*var(--fs));color:var(--faint);font-weight:600;text-align:right;padding:3px 6px;border-bottom:1px solid var(--line2)}
+table.mini td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+table.mini .l{text-align:left}
+details.more2 summary{cursor:pointer;color:var(--accent);font-size:calc(12px*var(--fs));margin-top:4px}
+details.more2 ul{margin:6px 0 0;padding-left:18px;font-size:calc(12.5px*var(--fs));display:grid;gap:4px}
+.scrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}
+.scrow .lbl{font-weight:700;font-size:calc(12px*var(--fs));min-width:38px}
+.sc{border:1px solid transparent;background:var(--panel2);border-radius:6px;padding:3px 7px;font-family:var(--mono);font-size:calc(11.5px*var(--fs));cursor:pointer;color:var(--text)}
+.sc b{font-weight:700}.sc.up b{color:var(--up)}.sc.dn b{color:var(--dn)}
+.sc.hc{border-color:var(--accent)}
+.chipwrap{display:flex;flex-wrap:wrap;gap:5px}
+.rrgs{padding:6px 0 10px;border-bottom:1px solid var(--line)}.rrgs:last-child{border-bottom:0}
+.rrgt{font-weight:700;margin-bottom:6px}
+.rrgch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.mv{border:1px dashed var(--line2);background:var(--panel2);border-radius:8px;padding:3px 9px;font-size:calc(12px*var(--fs));cursor:pointer;color:var(--text)}
+.mv i{font-style:normal;font-weight:650}
+.rrgq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rrgq>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.qd{font-size:calc(10.5px*var(--fs));font-weight:800;letter-spacing:.06em;text-transform:uppercase;width:100%}
+.igc{border-bottom:1px solid var(--line);padding:9px 2px;cursor:pointer}
+.igt{display:flex;align-items:center;gap:10px}
+.ign{flex:1;min-width:0}.ign b{display:block;font-weight:650}.ign small{color:var(--faint);font-size:calc(11.5px*var(--fs))}
+.igd{display:flex;gap:14px;margin:5px 0 0 42px;font-size:calc(12px*var(--fs));color:var(--muted)}
+.igl{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 0 42px}
+.mrow{border-bottom:1px solid var(--line);padding:9px 2px;display:grid;gap:3px;cursor:pointer;font-size:calc(13px*var(--fs))}
+.mtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.wkd .dd{font-size:calc(11px*var(--fs));letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.wks>span{font-size:calc(11px*var(--fs))}.wks>div{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 7px}
+.tk.star{border-color:color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn)}
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:calc(12px*var(--fs))}
+.kv2>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;display:grid;gap:2px}
+.kv2 b{font-size:calc(15px*var(--fs))}
+.slp{font-size:calc(11px*var(--fs));font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.udb{height:10px;border-radius:5px;background:var(--dn);overflow:hidden;opacity:.9}.udb i{display:block;height:100%;background:var(--up)}
+.brc{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px}
+.brh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.brs{display:flex;gap:14px;flex-wrap:wrap;font-size:calc(12px*var(--fs));color:var(--muted);margin-top:6px}
+.show-m{display:none}
+@media(max-width:700px){.hide-m{display:none!important}.show-m{display:block}.rrgq{grid-template-columns:1fr 1fr}.kv2 b{font-size:calc(14px*var(--fs))}}
+
+.gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px}
+.gate[hidden],[hidden]{display:none!important}
+.gbox{width:min(420px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:22px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gbox label{display:grid;gap:5px;font-size:calc(12px*var(--fs));color:var(--muted)}
+.gbox .inp{width:100%;font-size:calc(16px*var(--fs))!important}
+.gbox .rem{display:flex;align-items:center;gap:8px}
+.gerr{color:var(--warn);font-size:calc(12.5px*var(--fs));min-height:1em}
+body.locked #app{filter:blur(6px);pointer-events:none}
+.hbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.hbar.past{border-color:var(--warn);background:var(--warnbg)}
+.hbar.busy{opacity:.55;pointer-events:none}
+.hbar .sel{min-width:0;flex:0 1 250px;padding:6px 8px}
+.hbar .sp{flex:1}
+.hbar .ibtn{width:auto;min-width:32px;padding:0 8px}
+.hbar .ibtn:disabled{opacity:.35}
+.pastlbl{color:var(--warn);font-weight:700;font-size:calc(12px*var(--fs))}
+.hok{color:var(--up);font-weight:700}.hok small{display:block;color:var(--faint);font-weight:500;font-size:calc(10px*var(--fs))}
+.htbl tr.cur td{background:var(--accbg)}
+@media(max-width:700px){.hupd{display:none}.hbar .sel{flex:1 1 150px}}
+</style>
+</head>
+<body class="lang-both">
+<div id="app">
+ <header class="top">
+  <div class="brand"><div class="logo">S</div><div><b>Swing Desk</b> <span class="sub">US equities · 4-agent intelligence</span></div></div>
+  <div class="fresh" id="fresh"></div>
+  <div class="tools">
+   <span id="sampBadge"></span>
+   <div class="seg" id="fsSeg"></div>
+   <div class="seg" id="langSeg"></div>
+   <button class="ibtn" data-act="theme" data-tip="Light / dark theme">◐</button>
+  </div>
+ </header>
+ <nav class="side" id="nav"></nav>
+ <div class="ribbon" id="ribbon"></div>
+ <main id="main"></main>
+</div>
+<div id="scrim" data-act="close"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="tip" id="tip"></div>
+<div id="toast"></div>
+<div id="gate" class="gate" hidden>
+ <div class="gbox" role="dialog" aria-label="Unlock Swing Desk">
+  <div style="display:flex;align-items:center;gap:10px"><div class="logo">S</div><div><b style="font-size:17px">Swing Desk</b><div class="fnt" style="font-size:12px">Enter your passcode to load your agents' data</div></div></div>
+  <div id="gUrlShow" class="fnt" style="font-size:12px">Data API saved on this device · <button class="clr" style="margin:0;padding:0" data-act="editurl">change</button></div>
+  <label id="gUrlWrap">Data API URL (Apps Script Web app)<input id="gUrl" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>
+  <form onsubmit="return false" style="display:grid;gap:12px"><input type="text" name="username" value="swingdesk" autocomplete="username" hidden>
+  <label>Passcode<input id="gKey" class="inp" type="password" autocomplete="current-password"></label></form>
+  <label class="rem"><input type="checkbox" id="gRem"> Remember on this device (stay signed in)</label>
+  <button class="btn pri" id="gGo" data-act="unlock" style="justify-content:center;padding:10px">Unlock</button>
+  <div id="gErr" class="gerr"></div>
+  <button class="clr" style="margin:0" data-act="offline">Continue without connecting</button>
+ </div></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   SAMPLE DATA — illustrative only, NOT real market data.
+   Replace by loading agent JSON on the "Agent Data" page.
+   ===================================================================== */
+/* No market data ships in this file: it loads from your Google Drive through the Apps Script data API after login. */
+const SAMPLE_SRC={};
+
+/* ===================================================================== agent kinds */
+const KINDS={
+ marketsurge:{name:'MarketSurge',ico:'MS',need:['groups'],alt:['exposure','distDays','stockAction','pulse'],desc:'IG RS ranks · leaders · exposure · stock action'},
+ briefing:{name:'Briefing.com',ico:'BR',need:['gaps'],alt:['earnings','morning','scanx'],desc:'Morning In Play · gappers · earnings'},
+ sec:{name:'SEC Filings',ico:'SEC',need:['filings'],alt:[],desc:'8-K / 10-Q / Form 4 / 424B5 catalysts'},
+ x:{name:'X.com',ico:'X',need:['themes'],alt:['alerts','tickers'],desc:'Social sentiment · alerts · themes'},
+ broad:{name:'Market Health',ico:'MH',need:['indexes'],alt:['vix','fearGreed','breadth','yields','aboveEma','putCall'],desc:'VIX · F&G · P/C · breadth · % above EMAs · yields'},
+ rrg:{name:'ETF Rotation (RRG)',ico:'RRG',need:['panels'],alt:[],desc:'Sector & theme ETF relative rotation vs SPY'}
+};
+
+/* ===================================================================== state & storage */
+const UI0={page:'command',lang:'both',theme:'dark',fs:null,
+ ig:{sort:'k0',dir:1,sectors:[],q:'',top25:true,quick:'all'},rrgSel:null,
+ rot:{scope:'top',bump:'top'},
+ cat:{dir:'all',tags:[],pend:false,min:0,q:'',sort:'gap'},
+ sec:{types:[]}};
+const KEY='swingdesk.ui.v1',DB_NAME='swingdesk',clone=o=>JSON.parse(JSON.stringify(o));
+const S={ui:clone(UI0),data:{},meta:{},hist:null,view:null};
+Object.keys(KINDS).forEach(k=>S.meta[k]={source:'none',loadedAt:null,warn:[]});
+let IDB=null,STORE_READY=false,DATA_DIRTY=false,STORAGE_OK=true,LOG=[];
+function deepMerge(a,b){if(!b||typeof b!=='object')return a;for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')deepMerge(a[k],b[k]);else a[k]=b[k]}return a}
+try{const u=JSON.parse(localStorage.getItem(KEY)||'null');if(u)S.ui=deepMerge(clone(UI0),u)}catch(e){STORAGE_OK=false}
+const idbOpen=()=>new Promise(res=>{try{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const idbGet=k=>new Promise(res=>{if(!IDB)return res();try{const q=IDB.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()}catch(e){res()}});
+const idbPut=(k,v)=>new Promise(res=>{if(!IDB)return res(false);try{const t=IDB.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}});
+function save(){if(!STORE_READY)return;try{localStorage.setItem(KEY,JSON.stringify(S.ui))}catch(e){STORAGE_OK=false}
+ if(DATA_DIRTY&&IDB){DATA_DIRTY=false;idbPut('data',persistOK()?{data:S.data,meta:S.meta,view:S.view,hist:S.hist,v:2}:null)}}
+async function initStore(){IDB=await idbOpen();STORE_READY=true;if(!IDB){STORAGE_OK=false;return}
+ if(!persistOK()){await idbPut('data',null);return}
+ const d=await idbGet('data');if(d&&d.v===2&&d.data){if(d.view)S.view=d.view;if(d.hist)S.hist=d.hist;for(const k of Object.keys(KINDS)){if(d.data[k]&&!(d.meta&&d.meta[k]&&/sample|screenshot/.test(d.meta[k].source||''))){S.data[k]=d.data[k];if(d.meta&&d.meta[k])S.meta[k]=d.meta[k]}}}}
+
+/* ===================================================================== helpers */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isNum=v=>v!=null&&v!==''&&!isNaN(+v);
+const num=(v,d=1)=>isNum(v)?(+v).toFixed(d):'–';
+const sgn=(v,d=1,suf='')=>isNum(v)?((+v>0?'+':+v<0?'−':'')+Math.abs(+v).toFixed(d)+suf):'–';
+const cls=v=>!isNum(v)?'eq':+v>0?'up':+v<0?'dn':'eq';
+const pd=(a,b)=>isNum(a)&&isNum(b)&&+b?((+a/+b)-1)*100:null;
+const short=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s};
+const money=m=>!isNum(m)?'–':(Math.abs(m)>=1000?'$'+(m/1000).toFixed(2)+'B':'$'+(+m).toFixed(0)+'M');
+const ET={timeZone:'America/New_York'};
+function fmtTs(iso){if(!iso)return '–';const d=new Date(iso);if(isNaN(d))return esc(iso);return d.toLocaleString('en-US',{...ET,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' ET'}
+function fmtDay(iso,o={weekday:'short',day:'numeric',month:'short'}){if(!iso)return '–';const d=new Date(iso.length<=10?iso+'T12:00:00-05:00':iso);return isNaN(d)?esc(iso):d.toLocaleDateString('en-GB',{...ET,...o})}
+const ageH=iso=>{const t=Date.parse(iso);return isNaN(t)?null:(Date.now()-t)/36e5};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200)}
+function dl(v){if(!isNum(v))return '<span class="d eq">–</span>';v=+v;return `<span class="d ${cls(v)}">${v>0?'▲':v<0?'▼':'•'}${v?Math.abs(v):'0'}</span>`}
+const rk=r=>!isNum(r)?'':r<=5?'h1':r<=15?'h2':r<=25?'h3':r<=60?'h4':'';
+const tkBtn=(t,sub)=>`<button class="tk" data-act="tk" data-v="${esc(t)}">${esc(t)}${sub!=null&&sub!==''?`<small>${esc(sub)}</small>`:''}</button>`;
+const TAGC={Clinical:'cyan',Exploration:'muted',Earnings:'accent',Guidance:'vio',FDA:'cyan',Contract:'up',Buyback:'up','M&A':'vio',Workforce:'warn',Dilution:'dn',Insider:'warn',Analyst:'accent',Sentiment:'faint',Regulatory:'dn',Mgmt:'muted'};
+const TAGZ={Clinical:'臨床',Exploration:'勘探',Earnings:'業績',Guidance:'指引',FDA:'FDA',Contract:'合約',Buyback:'回購','M&A':'併購',Workforce:'裁員',Dilution:'攤薄',Insider:'內部人',Analyst:'分析師',Sentiment:'情緒',Regulatory:'監管',Mgmt:'管理層'};
+const tag=t=>{const c=TAGC[t]||'muted';return `<span class="tag" style="color:var(--${c});background:color-mix(in srgb,var(--${c}) 15%,transparent)">${esc(t)}${S.ui.lang!=='en'&&TAGZ[t]&&TAGZ[t]!==t?' '+TAGZ[t]:''}</span>`};
+function L(en,zh){const m=S.ui.lang,E=en?`<span class="t-en">${esc(en)}</span>`:'',Z=zh?`<span class="t-zh">${esc(zh)}</span>`:'',P=`<span class="pend-zh" data-tip="Traditional Chinese not supplied by the agent yet">繁 pending</span>`;
+ if(m==='en')return E;if(m==='zh')return zh?Z:E+' '+P;return E+(zh?Z:(en?' '+P:''))}
+const H=(en,zh)=>esc(en)+(S.ui.lang!=='en'&&zh?` <span class="hz">${esc(zh)}</span>`:'');
+const empty=(m='No data yet — load this agent\'s JSON on the Agent Data page.')=>`<div class="empty">${esc(m)}</div>`;
+function ticks(a,b,n=5){const span=b-a||1,raw=span/n,mag=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(m=>m*mag).find(s=>span/s<=n)||mag*10,out=[];for(let v=Math.ceil(a/st)*st;v<=b+1e-9;v+=st)out.push(+v.toFixed(6));return out}
+function spread(items,minGap,lo,hi){items.sort((a,b)=>a.y-b.y);for(let i=1;i<items.length;i++)if(items[i].y-items[i-1].y<minGap)items[i].y=items[i-1].y+minGap;
+ const over=items.length?items[items.length-1].y-hi:0;if(over>0){items.forEach(it=>it.y-=over);for(let i=items.length-2;i>=0;i--)if(items[i+1].y-items[i].y<minGap)items[i].y=items[i+1].y-minGap}
+ items.forEach(it=>{if(it.y<lo)it.y=lo});return items}
+
+/* ===================================================================== derive */
+let D={};
+const normL=l=>typeof l==='string'?{ticker:l,rs:null}:{ticker:l?.ticker,rs:l?.rs??null};
+const lastv=a=>Array.isArray(a)?a[a.length-1]:a;
+const firstS=s=>s?String(s).split(/(?<=[.;])\s+|(?<=[。；])/)[0].slice(0,170):'';
+const hlEn=it=>it.headline_en||firstS(it.detail_en),hlZh=it=>it.headline_zh||firstS(it.detail_zh);
+function derive(){const d=S.data;D={};
+ D.groups=(d.marketsurge?.groups||[]).map((g,i)=>{const r=g.rank||{};const cur=isNum(r.thisWeek)?+r.thisWeek:isNum(r.today)?+r.today:null;
+  const o={id:i,name:g.name||'—',sector:g.sector||String(g.name||'—').split(/\s*-\s*/)[0],rs:isNum(g.rsRating)?+g.rsRating:null,
+   r:[cur,r.lastWeek,r.m1,r.m3,r.m6].map(v=>isNum(v)?+v:null),leaders:(g.leaders||[]).slice(0,3).map(normL).filter(l=>l.ticker)};
+  o.today=cur;const dd=j=>o.r[j]!=null&&cur!=null?o.r[j]-cur:null;o.d1w=dd(1);o.d1m=dd(2);o.d3m=dd(3);
+  o.q=o.d1w==null||o.d3m==null?null:o.d1w>=0?(o.d3m>=0?'lead':'emerg'):(o.d3m>=0?'cool':'fade');return o});
+ D.t2g={};D.groups.forEach(g=>g.leaders.forEach(l=>{if(!D.t2g[l.ticker]||(g.today??999)<(D.t2g[l.ticker].g.today??999))D.t2g[l.ticker]={g,rs:l.rs}}));
+ D.gaps=(d.briefing?.gaps||[]).filter(x=>x&&x.ticker);
+ D.earn={reported:d.briefing?.earnings?.reported||[],upcoming:d.briefing?.earnings?.upcoming||[]};
+ D.filings=(d.sec?.filings||[]).filter(x=>x&&x.ticker);D.sec={};D.filings.forEach(f=>(D.sec[f.ticker]=D.sec[f.ticker]||[]).push(f));
+ D.xs=d.x?.tickers||{};D.alerts=d.x?.alerts||[];D.themes=d.x?.themes||[];
+ D.ix=Object.fromEntries((d.broad?.indexes||[]).filter(i=>i&&i.symbol).map(i=>[i.symbol,i]));
+ D.regime=regime();}
+function pendingReasons(it){const r=[];if(it.pending)r.push(it.pendingNote||'Flagged incomplete by agent');
+ const mat=['FDA','Contract','Buyback','Workforce','Dilution','M&A','Regulatory'];
+ if(S.data.sec&&(it.tags||[]).some(t=>mat.includes(t))&&!(D.sec[it.ticker]||[]).length)r.push('No matching SEC filing yet');
+ if(!(it.headline_zh||it.detail_zh))r.push('繁中 translation missing');return r}
+function ixN(ix){if(!ix)return null;const d10=isNum(ix.vs10)?+ix.vs10:pd(ix.close,ix.ema10),d20=isNum(ix.vs20)?+ix.vs20:pd(ix.close,ix.ema20);
+ const e10=isNum(d10)&&isNum(d20)?((1+d20/100)/(1+d10/100)-1)*100:null;
+ const sl=v=>typeof v==='string'?(/ris|up/i.test(v)?1:/fall|down/i.test(v)?-1:0):isNum(v)?+v:null;
+ return{...ix,d10,d20,e10,s10:sl(ix.slope10),s20:sl(ix.slope20)}}
+const slTxt=v=>typeof v==='string'?v:isNum(v)?sgn(v,2,'%/d'):'–';
+function regime(){const b=S.data.broad||{},ms=S.data.marketsurge||{},chk=[];const add=(en,zh,ok,val)=>chk.push({en,zh,ok,val});
+ const sp=ixN(D.ix.SPY),qq=ixN(D.ix.QQQ);
+ add('SPY above 20EMA','SPY 在 20EMA 之上',sp&&isNum(sp.d20)?sp.d20>0:null,sp?sgn(sp.d20,2,'%'):'–');
+ add('QQQ above 20EMA','QQQ 在 20EMA 之上',qq&&isNum(qq.d20)?qq.d20>0:null,qq?sgn(qq.d20,2,'%'):'–');
+ add('SPY 10EMA rising','SPY 10EMA 向上',sp&&sp.s10!=null?sp.s10>0:null,sp?slTxt(sp.slope10):'–');
+ const dd=ms.distDays||{},ds=dd.SPY?.count,dq=dd.QQQ?.count;
+ add('Distribution days < 5','派發日少於 5',isNum(ds)&&isNum(dq)?ds<5&&dq<5:null,isNum(ds)||isNum(dq)?`${ds??'–'} / ${dq??'–'}`:'not supplied');
+ const v50=lastv(b.aboveEma?.ema50);add('≥ 50% of S&P above 50EMA','≥50% 標普成份股在 50EMA 之上',isNum(v50)?v50>=50:null,isNum(v50)?num(v50,1)+'%':'–');
+ const nh=b.newHighsLows;const nhs=nh?(nh.nyse?.nh||0)+(nh.nasdaq?.nh||0):null,nls=nh?(nh.nyse?.nl||0)+(nh.nasdaq?.nl||0):null;
+ add('New highs > new lows','新高多於新低',nh?nhs>nls:null,nh?`${nhs} / ${nls}`:'not supplied');
+ add('VIX below 20','VIX 低於 20',isNum(b.vix?.value)?b.vix.value<20:null,num(b.vix?.value,2));
+ const sa=ms.stockAction;const saOk=sa&&isNum(sa.upOnVol)&&isNum(sa.downOnVol);
+ add('More stocks up on volume than down','放量上升股多於放量下跌股',saOk?sa.upOnVol>sa.downOnVol:isNum(b.upDownVol?.nyse)?b.upDownVol.nyse>=1:null,saOk?`${sa.upOnVol} / ${sa.downOnVol}`:num(b.upDownVol?.nyse,2));
+ const fg=b.fearGreed?.value;add('Fear & Greed not extreme (25–75)','恐懼貪婪指數不極端（25–75）',isNum(fg)?fg>=25&&fg<=75:null,isNum(fg)?fg:'–');
+ const tot=chk.filter(c=>c.ok!=null).length,n=chk.filter(c=>c.ok===true).length,f=tot?n/tot:0;
+ const lv=tot<3?null:f>=.75?'g':f>=.45?'a':'r';
+ return{chk,n,tot,lv,label:lv==='g'?'Risk-on':lv==='a'?'Selective':lv==='r'?'Defensive':'Not enough data',zh:lv==='g'?'進取':lv==='a'?'選擇性':lv==='r'?'防守':''}}
+function asof(iso,lbl=''){if(!iso)return '';const h=ageH(iso);const c=h==null?'':h<30?'g':h<80?'a':'r';const d=h==null?'':h<1?'now':h<24?Math.round(h)+'h':Math.round(h/24)+'d';
+ return `<span class="asof ${c}" data-tip="${esc((lbl?lbl+' · ':'')+'as of '+(String(iso).length<=10?iso:fmtTs(iso))+(c==='r'?'\nStale — refresh this feed':''))}">${esc(fmtDay(iso,{day:'numeric',month:'short'}))}${d?' · '+d:''}</span>`}
+const QN={lead:'Leading',weak:'Weakening',lag:'Lagging',imp:'Improving'},QZ={lead:'領先',weak:'轉弱',lag:'落後',imp:'改善'},QC={lead:'var(--up)',weak:'var(--warn)',lag:'var(--dn)',imp:'var(--accent)'};
+const qn=q=>QN[q]+(S.ui.lang!=='en'?' '+QZ[q]:'');
+const rq=(r,m)=>r>=100?(m>=100?'lead':'weak'):(m>=100?'imp':'lag');
+function rrgMoves(p){return(p?.series||[]).map(s=>{const t=s.tail||[];const a=t[t.length-1],b=t[t.length-2];return{sym:s.sym,name:s.name,now:a?rq(a[0],a[1]):null,prev:b?rq(b[0],b[1]):null}})}
+const mvChip=m=>`<button class="mv" data-act="rrgsel" data-v="${esc(m.sym)}"><b>${esc(m.sym)}</b> <i style="color:${QC[m.prev]}">${qn(m.prev)}</i> → <i style="color:${QC[m.now]}">${qn(m.now)}</i></button>`;
+
+/* ===================================================================== charts (own SVG) */
+const CH={};
+const txt=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${esc(s)}</text>`;
+function spark(v,w,h,o={}){const vs=(v||[]).filter(isNum);if(vs.length<2)return '';let mn=o.min??Math.min(...vs),mx=o.max??Math.max(...vs);if(mx===mn){mx+=1;mn-=1}
+ const p=3,X=i=>p+i*(w-2*p)/(v.length-1),Y=x=>{const t=(x-mn)/(mx-mn);return o.invert?p+t*(h-2*p):h-p-t*(h-2*p)};
+ let d='';v.forEach((x,i)=>{if(!isNum(x))return;d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(+x).toFixed(1)});const li=v.length-1,c=o.color||'var(--accent)';
+ return `<svg class="${o.cls||'spark'}" ${o.fluid?`viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="none"`:`width="${w}" height="${h}"`} style="display:block">${o.ref!=null?`<line x1="0" x2="${w}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" style="stroke:var(--line2)" stroke-dasharray="2 3"/>`:''}<path d="${d}" fill="none" style="stroke:${c}" stroke-width="${o.sw||1.6}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${isNum(v[li])&&!o.fluid?`<circle cx="${X(li)}" cy="${Y(+v[li])}" r="2.4" style="fill:${c}"/>`:''}</svg>`}
+const rankPath=g=>[g.r[4],g.r[3],g.r[2],g.r[1],g.r[0]];
+
+CH.quad=(w,h)=>{const sc=S.ui.rot.scope;const G=D.groups.filter(g=>g.q&&(sc==='all'||g.today<=25));if(!G.length)return empty();
+ const k=FS(),P={l:42*k,r:16,t:14,b:38*k},iw=w-P.l-P.r,ih=h-P.t-P.b;
+ const xs=G.map(g=>g.d3m),ys=G.map(g=>g.d1w),x0=Math.min(-5,...xs),x1=Math.max(5,...xs),y0=Math.min(-3,...ys),y1=Math.max(3,...ys),xp=(x1-x0)*.08,yp=(y1-y0)*.1;
+ const xa=x0-xp,xb=x1+xp,ya=y0-yp,yb=y1+yp;
+ const X=v=>P.l+(v-xa)/(xb-xa)*iw,Y=v=>P.t+(yb-v)/(yb-ya)*ih,cx=X(0),cy=Y(0);
+ let s=`<svg width="${w}" height="${h}" style="font-size:calc(11px*var(--fs))">`;
+ [[cx,P.t,P.l+iw-cx,cy-P.t,'lead'],[P.l,P.t,cx-P.l,cy-P.t,'emerg'],[cx,cy,P.l+iw-cx,P.t+ih-cy,'cool'],[P.l,cy,cx-P.l,P.t+ih-cy,'fade']].forEach(([x,y,ww,hh,q])=>s+=`<rect x="${x}" y="${y}" width="${Math.max(0,ww)}" height="${Math.max(0,hh)}" style="fill:var(--q-${q});opacity:.07"/>`);
+ const ql=(x,y,t,q,a)=>txt(x,y,t,`text-anchor="${a}" style="fill:var(--q-${q});font-weight:700;letter-spacing:.06em;font-size:calc(10.5px*var(--fs));opacity:.9"`);
+ s+=ql(P.l+iw-6,P.t+14,'LEADING · ACCELERATING','lead','end')+ql(P.l+6,P.t+14,'EMERGING · TURNING UP','emerg','start')+ql(P.l+iw-6,P.t+ih-8,'LEADING · COOLING','cool','end')+ql(P.l+6,P.t+ih-8,'FADING','fade','start');
+ ticks(xa,xb,8).forEach(v=>{s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${P.t}" y2="${P.t+ih}" style="stroke:var(--line)"/>`+txt(X(v),P.t+ih+14,v>0?'+'+v:v,`text-anchor="middle" style="fill:var(--faint)"`)});
+ ticks(ya,yb,6).forEach(v=>{s+=`<line x1="${P.l}" x2="${P.l+iw}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/>`+txt(P.l-6,Y(v)+4,v>0?'+'+v:v,`text-anchor="end" style="fill:var(--faint)"`)});
+ s+=`<line x1="${cx}" x2="${cx}" y1="${P.t}" y2="${P.t+ih}" style="stroke:var(--line2)" stroke-width="1.5"/><line x1="${P.l}" x2="${P.l+iw}" y1="${cy}" y2="${cy}" style="stroke:var(--line2)" stroke-width="1.5"/>`;
+ s+=txt(P.l+iw/2,h-4,'3-month rank change  (climbed →)',`text-anchor="middle" style="fill:var(--muted)"`);
+ s+=txt(12,P.t+ih/2,'1-week rank change (accelerating ↑)',`text-anchor="middle" transform="rotate(-90 12 ${P.t+ih/2})" style="fill:var(--muted)"`);
+ const rad=g=>Math.max(4,14-(g.today||40)*.34),pts=[...G].sort((a,b)=>b.today-a.today);
+ pts.forEach(g=>{const x=X(g.d3m),y=Y(g.d1w);
+  s+=`<g class="qpt" data-act="grp" data-v="${g.id}" data-tip="${esc(`#${g.today} ${g.name}\n${g.sector}\nΔ1W ${sgn(g.d1w,0)} · Δ1M ${sgn(g.d1m,0)} · Δ3M ${sgn(g.d3m,0)}\nLeaders: ${g.leaders.map(l=>l.ticker+' '+(l.rs??'')).join(', ')}`)}"><circle cx="${x}" cy="${y}" r="${rad(g)}" style="fill:var(--q-${g.q});fill-opacity:.78;stroke:var(--panel)" stroke-width="1.5"/></g>`});
+ const placed=[];[...G].sort((a,b)=>a.today-b.today).slice(0,16).forEach(g=>{const x=X(g.d3m)+rad(g)+4,y=Y(g.d1w)+4,t=short(g.name,w<520?14:22),wd=t.length*6.1*k;
+  let bx=x,anchor='start';if(bx+wd>P.l+iw){bx=X(g.d3m)-rad(g)-4-wd;anchor='end'}
+  const box=[bx,y-10,bx+wd,y+3];if(placed.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))return;placed.push(box);
+  s+=txt(anchor==='end'?bx+wd:bx,y,t,`text-anchor="${anchor}" style="fill:var(--text);font-size:calc(10.5px*var(--fs));pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:3px"`)});
+ return s+'</svg>'};
+
+function bumpSet(){const G=D.groups.filter(g=>g.today!=null);const m=S.ui.rot.bump;
+ if(m==='climb')return [...G].filter(g=>g.d3m!=null).sort((a,b)=>b.d3m-a.d3m).slice(0,8);
+ if(m==='fall')return [...G].filter(g=>g.d3m!=null).sort((a,b)=>a.d3m-b.d3m).slice(0,8);
+ return [...G].sort((a,b)=>a.today-b.today).slice(0,10)}
+CH.bump=(w,h)=>{const set=bumpSet();if(!set.length)return empty();const lab=['6M','3M','1M','Last wk','This wk'],RMAX=Math.max(20,...set.flatMap(g=>g.r.filter(isNum))),MAXR=Math.min(150,RMAX);
+ const k=FS(),RW=Math.min(230*k,w*.38),P={l:36*k,r:RW,t:12,b:26*k},iw=w-P.l-P.r,ih=h-P.t-P.b,X=i=>P.l+i*iw/4,Y=r=>P.t+Math.log(Math.max(1,Math.min(r,MAXR)))/Math.log(MAXR)*ih;
+ let s=`<svg width="${w}" height="${h}" class="bump" style="font-size:calc(11px*var(--fs))">`;
+ [1,3,5,10,20,40,80,150].filter(r=>r<=MAXR).forEach(r=>{s+=`<line x1="${P.l}" x2="${P.l+iw}" y1="${Y(r)}" y2="${Y(r)}" style="stroke:var(--line)"/>`+txt(P.l-6,Y(r)+4,'#'+r,`text-anchor="end" style="fill:var(--faint)"`)});
+ lab.forEach((l,i)=>{s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${P.t}" y2="${P.t+ih}" style="stroke:var(--line)" stroke-dasharray="2 3"/>`+txt(X(i),h-6,l,`text-anchor="middle" style="fill:var(--muted)"`)});
+ const ends=set.map(g=>({g,y:Y(g.today)}));spread(ends,13*k,P.t,P.t+ih);
+ set.forEach(g=>{const v=rankPath(g),c=(g.d3m||0)>=0?'var(--up)':'var(--dn)';let d='';v.forEach((r,i)=>{if(r==null)return;d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(r).toFixed(1)});
+  const e=ends.find(e=>e.g===g);
+  s+=`<g class="bl" data-act="grp" data-v="${g.id}" data-tip="${esc(`${g.name}\nRank path: ${v.map(x=>x??'–').join(' → ')}\nΔ3M ${sgn(g.d3m,0)}`)}"><path d="${d}" fill="none" style="stroke:${c}" stroke-width="2.2" stroke-linejoin="round"/>`+
+   v.map((r,i)=>r==null?'':`<circle cx="${X(i)}" cy="${Y(r)}" r="3" style="fill:${c};stroke:var(--panel)" stroke-width="1"/>`).join('')+
+   `<line x1="${X(4)+5}" y1="${Y(g.today)}" x2="${X(4)+18}" y2="${e.y}" style="stroke:${c}" stroke-width="1"/>`+txt(X(4)+22,e.y+4,`#${g.today} ${short(g.name,Math.max(10,Math.floor((RW-26)/(6.4*k))))}`,`style="fill:var(--text);font-size:calc(11px*var(--fs))"`)+`</g>`});
+ return s+'</svg>'};
+
+function lineChart(w,h,{labels,series,min=0,max=100,ref,fmt=v=>v,unit=''}){const k=FS(),P={l:34*k,r:92*k,t:10,b:24*k},iw=w-P.l-P.r,ih=h-P.t-P.b,n=labels.length,X=i=>P.l+i*iw/Math.max(1,n-1),Y=v=>P.t+(max-v)/(max-min)*ih;
+ let s=`<svg width="${w}" height="${h}" style="font-size:calc(11px*var(--fs))">`;
+ ticks(min,max,4).forEach(v=>s+=`<line x1="${P.l}" x2="${P.l+iw}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/>`+txt(P.l-6,Y(v)+4,v+unit,`text-anchor="end" style="fill:var(--faint)"`));
+ if(ref!=null)s+=`<line x1="${P.l}" x2="${P.l+iw}" y1="${Y(ref)}" y2="${Y(ref)}" style="stroke:var(--muted)" stroke-dasharray="4 3"/>`;
+ const step=Math.ceil(n/6);labels.forEach((l,i)=>{if(i%step&&i!==n-1)return;s+=txt(X(i),h-6,l,`text-anchor="middle" style="fill:var(--faint)"`)});
+ const ends=[];series.forEach(se=>{let d='';se.values.forEach((v,i)=>{if(!isNum(v))return;d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(+v).toFixed(1)});s+=`<path d="${d}" fill="none" style="stroke:${se.color}" stroke-width="2" stroke-linejoin="round"/>`;
+  const lv=se.values[n-1];if(isNum(lv))ends.push({y:Y(+lv)+4,se,v:lv})});
+ spread(ends,13*k,P.t+4,P.t+ih+4).forEach(e=>s+=txt(P.l+iw+6,e.y,`${fmt(e.v)}${unit} ${e.se.name}`,`style="fill:${e.se.color};font-weight:650"`));
+ for(let i=0;i<n;i++)s+=`<rect x="${X(i)-iw/n/2}" y="${P.t}" width="${iw/n}" height="${ih}" fill="transparent" data-tip="${esc(labels[i]+'\n'+series.map(se=>se.name+': '+(isNum(se.values[i])?fmt(se.values[i])+unit:'–')).join('\n'))}"/>`;
+ return s+'</svg>'}
+CH.above=(w,h)=>{const a=S.data.broad?.aboveEma;if(!a?.dates)return empty();return lineChart(w,h,{labels:a.dates.map(d=>d.slice(5).replace('-','/')),series:[{name:'>20EMA',color:'var(--cyan)',values:a.ema20},{name:'>50EMA',color:'var(--accent)',values:a.ema50},{name:'>200EMA',color:'var(--vio)',values:a.ema200}],min:0,max:100,ref:50,unit:'%'})};
+
+CH.pulse=(w,h)=>{const p=S.data.marketsurge?.pulse;if(!p?.dates)return empty();const n=p.dates.length,up=p.breakouts||[],dn=p.failed||[];
+ const mu=Math.max(1,...up)*1.15,md=Math.max(1,...dn)*1.3,P={l:30,r:10,t:16*FS(),b:24*FS()},iw=w-P.l-P.r,ih=h-P.t-P.b,y0=P.t+ih*mu/(mu+md),sc=ih/(mu+md),bw=iw/n*.62;
+ let s=`<svg width="${w}" height="${h}" style="font-size:calc(10.5px*var(--fs))">`;
+ s+=`<line x1="${P.l}" x2="${P.l+iw}" y1="${y0}" y2="${y0}" style="stroke:var(--line2)"/>`;
+ const avg=up.reduce((a,b)=>a+b,0)/Math.max(1,up.length);s+=`<line x1="${P.l}" x2="${P.l+iw}" y1="${y0-avg*sc}" y2="${y0-avg*sc}" style="stroke:var(--muted)" stroke-dasharray="4 3"/>`+txt(P.l+2,y0-avg*sc-4,`${n}d avg ${avg.toFixed(0)}`,`style="fill:var(--muted)"`);
+ p.dates.forEach((d,i)=>{const x=P.l+(i+.5)*iw/n-bw/2,u=up[i]||0,f=dn[i]||0;
+  s+=`<g data-tip="${esc(`${d}\nBreakouts: ${u}\nFailed: ${f}\nPivots in range: ${p.pivots?.[i]??'–'}\nSuccess ratio: ${u+f?Math.round(u/(u+f)*100):'–'}%`)}"><rect x="${x}" y="${y0-u*sc}" width="${bw}" height="${u*sc}" rx="2" style="fill:var(--up)"/><rect x="${x}" y="${y0}" width="${bw}" height="${f*sc}" rx="2" style="fill:var(--dn);opacity:.85"/>`+
+   txt(x+bw/2,y0-u*sc-3,u,`text-anchor="middle" style="fill:var(--muted)"`)+`</g>`;
+  if(i%2===n%2||i===n-1)s+=txt(x+bw/2,h-6,d.slice(5).replace('-','/'),`text-anchor="middle" style="fill:var(--faint)"`)});
+ return s+'</svg>'};
+
+CH.earn=(w,h)=>{const R=D.earn.reported.map(e=>({...e,s:surp(e.eps)})).filter(e=>isNum(e.s)&&isNum(e.reaction));if(!R.length)return empty();
+ const mx=Math.ceil(Math.max(5,...R.map(e=>Math.abs(e.s)))*1.2),my=Math.ceil(Math.max(5,...R.map(e=>Math.abs(e.reaction)))*1.2);
+ const k=FS(),P={l:40*k,r:14,t:12,b:36*k},iw=w-P.l-P.r,ih=h-P.t-P.b,X=v=>P.l+(v+mx)/(2*mx)*iw,Y=v=>P.t+(my-v)/(2*my)*ih,cx=X(0),cy=Y(0);
+ let s=`<svg width="${w}" height="${h}" style="font-size:calc(11px*var(--fs))">`;
+ s+=`<rect x="${cx}" y="${cy}" width="${P.l+iw-cx}" height="${P.t+ih-cy}" style="fill:var(--dn);opacity:.07"/>`;
+ ticks(-mx,mx,6).forEach(v=>s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${P.t}" y2="${P.t+ih}" style="stroke:var(--line)"/>`+txt(X(v),P.t+ih+14,(v>0?'+':'')+v+'%',`text-anchor="middle" style="fill:var(--faint)"`));
+ ticks(-my,my,6).forEach(v=>s+=`<line x1="${P.l}" x2="${P.l+iw}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/>`+txt(P.l-6,Y(v)+4,(v>0?'+':'')+v+'%',`text-anchor="end" style="fill:var(--faint)"`));
+ s+=`<line x1="${cx}" x2="${cx}" y1="${P.t}" y2="${P.t+ih}" style="stroke:var(--line2)" stroke-width="1.5"/><line x1="${P.l}" x2="${P.l+iw}" y1="${cy}" y2="${cy}" style="stroke:var(--line2)" stroke-width="1.5"/>`;
+ const ql=(x,y,t,a,c)=>txt(x,y,t,`text-anchor="${a}" style="fill:${c};font-weight:700;font-size:calc(10.5px*var(--fs));letter-spacing:.05em"`);
+ s+=ql(P.l+iw-6,P.t+13,'BEAT · RALLIED','end','var(--up)')+ql(P.l+iw-6,P.t+ih-7,'BEAT · SOLD — check guidance','end','var(--dn)')+ql(P.l+6,P.t+13,'MISS · RALLIED','start','var(--muted)')+ql(P.l+6,P.t+ih-7,'MISS · SOLD','start','var(--muted)');
+ s+=txt(P.l+iw/2,h-4,'EPS surprise vs consensus',`text-anchor="middle" style="fill:var(--muted)"`)+txt(12,P.t+ih/2,'Price reaction',`text-anchor="middle" transform="rotate(-90 12 ${P.t+ih/2})" style="fill:var(--muted)"`);
+ R.forEach(e=>{const c=GUIDE_C[e.guidance]||'var(--faint)',x=X(e.s),y=Y(e.reaction);
+  s+=`<g class="qpt" data-act="tk" data-v="${esc(e.ticker)}" data-tip="${esc(`${e.ticker} · ${e.date} ${e.session||''}\nEPS ${e.eps?.actual} vs ${e.eps?.est} (${sgn(e.s,1,'%')})\nRevenue ${money(e.rev?.actual)} vs ${money(e.rev?.est)} (${sgn(surp(e.rev),1,'%')})\nGuidance: ${e.guidance||'–'}\nReaction: ${sgn(e.reaction,1,'%')}`)}"><circle cx="${x}" cy="${y}" r="7" style="fill:${c};fill-opacity:.85;stroke:var(--panel)" stroke-width="1.5"/>`+txt(x+10,y+4,e.ticker,`style="fill:var(--text);font-weight:700;font-family:var(--mono);font-size:calc(10.5px*var(--fs))"`)+`</g>`});
+ return s+'</svg>'};
+
+function gauge(v,{bands,label,sub,w=220,h=142}){const cx=w/2,cy=h-36,R=Math.min(w/2-14,h-34),th=13;
+ const ang=p=>Math.PI*(1-Math.max(0,Math.min(100,p))/100),pt=(a,r)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+ const arc=(p0,p1,c)=>{const[a,b]=pt(ang(p0),R),[c2,d]=pt(ang(p1),R);return `<path d="M${a.toFixed(1)} ${b.toFixed(1)} A${R} ${R} 0 0 1 ${c2.toFixed(1)} ${d.toFixed(1)}" fill="none" style="stroke:${c}" stroke-width="${th}"/>`};
+ let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;display:block;margin:auto;font-size:calc(11px*var(--fs))">`;
+ bands.forEach(([a,b,c])=>s+=arc(a+.6,b-.6,c));
+ if(isNum(v)){const a=ang(v),[x1,y1]=pt(a,R-th/2-9),[x2,y2]=pt(a,R+th/2+3);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--text)" stroke-width="3.5" stroke-linecap="round"/>`}
+ s+=txt(cx,cy-6,isNum(v)?v+(label||''):'–',`text-anchor="middle" style="fill:var(--text);font-size:calc(26px*var(--fs));font-weight:800"`);
+ if(sub)s+=txt(cx,cy+30,sub,`text-anchor="middle" style="fill:var(--muted);font-size:calc(11.5px*var(--fs))"`);
+ s+=txt(cx-R,cy+13,'0',`text-anchor="middle" style="fill:var(--faint)"`)+txt(cx+R,cy+13,'100',`text-anchor="middle" style="fill:var(--faint)"`);
+ return s+'</svg>'}
+function bullet(ix){if(!ix||!isNum(ix.d20))return '';const w=300,h=44,lo=-5,hi=5,X=v=>14+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(w-28);
+ const dp=ix.d20,d10=ix.e10;
+ let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;font-size:calc(9px*var(--fs))">`;
+ s+=`<rect x="14" y="14" width="${w-28}" height="10" rx="5" style="fill:var(--line)"/><rect x="${X(0)}" y="14" width="${X(hi)-X(0)}" height="10" style="fill:var(--up);opacity:.13"/><rect x="${X(lo)}" y="14" width="${X(0)-X(lo)}" height="10" style="fill:var(--dn);opacity:.13"/>`;
+ [-4,-2,0,2,4].forEach(v=>s+=txt(X(v),40,(v>0?'+':'')+v+'%',`text-anchor="middle" style="fill:var(--faint)"`));
+ s+=`<line x1="${X(0)}" x2="${X(0)}" y1="9" y2="29" style="stroke:var(--muted)" stroke-width="2"/>`+txt(X(0),7,'20EMA',`text-anchor="middle" style="fill:var(--muted)"`);
+ if(isNum(d10)){const lx=d10>=0?Math.max(X(d10)+4,X(0)+20):Math.min(X(d10)-4,X(0)-20);s+=`<line x1="${X(d10)}" x2="${X(d10)}" y1="11" y2="27" style="stroke:var(--accent)" stroke-width="2"/>`+txt(lx,7,'10EMA',`text-anchor="${d10>=0?'start':'end'}" style="fill:var(--accent)"`)}
+ s+=`<circle cx="${X(dp)}" cy="19" r="6" style="fill:${dp>=0?'var(--up)':'var(--dn)'};stroke:var(--panel2)" stroke-width="2"/>`;
+ return s+'</svg>'}
+function svgRRG(w,h,p){if(!p?.series?.length)return empty();const k=FS(),pts=p.series.flatMap(s=>s.tail||[]);if(!pts.length)return empty();
+ let x0=Math.min(99,...pts.map(q=>q[0])),x1=Math.max(101,...pts.map(q=>q[0])),y0=Math.min(99,...pts.map(q=>q[1])),y1=Math.max(101,...pts.map(q=>q[1]));
+ const xp=(x1-x0)*.07,yp=(y1-y0)*.08;x0-=xp;x1+=xp;y0-=yp;y1+=yp;
+ const P={l:40*k,r:16,t:12,b:34*k},iw=w-P.l-P.r,ih=h-P.t-P.b,X=v=>P.l+(v-x0)/(x1-x0)*iw,Y=v=>P.t+(y1-v)/(y1-y0)*ih,cx=X(100),cy=Y(100);
+ let s=`<svg width="${w}" height="${h}" style="font-size:calc(11px*var(--fs))">`;
+ [[cx,P.t,P.l+iw-cx,cy-P.t,'lead'],[P.l,P.t,cx-P.l,cy-P.t,'imp'],[cx,cy,P.l+iw-cx,P.t+ih-cy,'weak'],[P.l,cy,cx-P.l,P.t+ih-cy,'lag']].forEach(([x,y,ww,hh,q])=>s+=`<rect x="${x}" y="${y}" width="${Math.max(0,ww)}" height="${Math.max(0,hh)}" style="fill:${QC[q]};opacity:.07"/>`);
+ const ql=(x,y,q,a)=>txt(x,y,qn(q).toUpperCase(),`text-anchor="${a}" style="fill:${QC[q]};font-weight:700;font-size:calc(10px*var(--fs));letter-spacing:.06em"`);
+ s+=ql(P.l+6,P.t+14,'imp','start')+ql(P.l+iw-6,P.t+14,'lead','end')+ql(P.l+6,P.t+ih-8,'lag','start')+ql(P.l+iw-6,P.t+ih-8,'weak','end');
+ ticks(x0,x1,6).forEach(v=>s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${P.t}" y2="${P.t+ih}" style="stroke:var(--line)"/>`+txt(X(v),P.t+ih+14,v,`text-anchor="middle" style="fill:var(--faint)"`));
+ ticks(y0,y1,5).forEach(v=>s+=`<line x1="${P.l}" x2="${P.l+iw}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/>`+txt(P.l-6,Y(v)+4,v,`text-anchor="end" style="fill:var(--faint)"`));
+ s+=`<line x1="${cx}" x2="${cx}" y1="${P.t}" y2="${P.t+ih}" style="stroke:var(--line2)" stroke-width="1.5"/><line x1="${P.l}" x2="${P.l+iw}" y1="${cy}" y2="${cy}" style="stroke:var(--line2)" stroke-width="1.5"/>`;
+ s+=txt(P.l+iw/2,h-4,'RS-Ratio →',`text-anchor="middle" style="fill:var(--muted)"`)+txt(12,P.t+ih/2,'RS-Momentum ↑',`text-anchor="middle" transform="rotate(-90 12 ${P.t+ih/2})" style="fill:var(--muted)"`);
+ const sel=S.ui.rrgSel;
+ p.series.forEach(se=>{const t=se.tail||[];if(!t.length)return;const a=t[t.length-1],b=t[t.length-2],q=rq(a[0],a[1]),pq=b?rq(b[0],b[1]):q,c=QC[q],op=sel&&sel!==se.sym?.12:1;
+  const d=t.map((pt,i)=>(i?'L':'M')+X(pt[0]).toFixed(1)+' '+Y(pt[1]).toFixed(1)).join('');
+  s+=`<g class="qpt" style="opacity:${op}" data-act="rrgsel" data-v="${esc(se.sym)}" data-tip="${esc(`${se.sym}${se.name?' · '+se.name:''}\n${QN[pq]} → ${QN[q]}\nRS-Ratio ${num(a[0],2)} · RS-Momentum ${num(a[1],2)}`)}"><path d="${d}" fill="none" style="stroke:${c};opacity:.55" stroke-width="1.8"/>`+
+   t.slice(0,-1).map(pt=>`<circle cx="${X(pt[0])}" cy="${Y(pt[1])}" r="2" style="fill:${c};opacity:.55"/>`).join('')+
+   `<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="6" style="fill:${c};stroke:var(--panel)" stroke-width="1.5"/>`+
+   txt(X(a[0])+9,Y(a[1])+4,se.sym,`style="fill:var(--text);font-weight:700;font-size:calc(11px*var(--fs));paint-order:stroke;stroke:var(--panel);stroke-width:3px"`)+(pq!==q?`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="10" fill="none" style="stroke:${c}" stroke-width="1.5" stroke-dasharray="2 2"/>`:'')+`</g>`});
+ return s+'</svg>'}
+for(let i=0;i<6;i++)CH['rrg'+i]=(w,h)=>svgRRG(w,h,S.data.rrg?.panels?.[i]);
+function curve(Y){if(!Y?.length)return '';const w=420,h=120,P={l:10,r:10,t:22,b:24},vs=Y.map(y=>+y.value),mn=Math.min(...vs)-.15,mx=Math.max(...vs)+.15,X=i=>P.l+i*(w-P.l-P.r)/Math.max(1,Y.length-1),YY=v=>P.t+(mx-v)/(mx-mn)*(h-P.t-P.b);
+ let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;font-size:calc(11px*var(--fs));max-height:150px"><path d="${Y.map((y,i)=>(i?'L':'M')+X(i)+' '+YY(+y.value)).join('')}" fill="none" style="stroke:var(--accent)" stroke-width="2"/>`;
+ Y.forEach((y,i)=>s+=`<circle cx="${X(i)}" cy="${YY(+y.value)}" r="3.5" style="fill:var(--accent)"/>`+txt(X(i),YY(+y.value)-8,num(y.value,2)+'%',`text-anchor="${i===0?'start':i===Y.length-1?'end':'middle'}" style="fill:var(--text);font-weight:650"`)+txt(X(i),h-6,y.tenor,`text-anchor="${i===0?'start':i===Y.length-1?'end':'middle'}" style="fill:var(--faint)"`));
+ return s+'</svg>'}
+const GUIDE_C={Raised:'var(--up)',Above:'var(--up)',Maintained:'var(--accent)','In line':'var(--accent)',Mixed:'var(--warn)',Lowered:'var(--dn)',Below:'var(--dn)',None:'var(--faint)',Initiated:'var(--vio)'};
+function surp(o){if(!o||!isNum(o.actual)||!isNum(o.est)||+o.est===0)return null;return (o.actual-o.est)/Math.abs(o.est)*100}
+function drawCharts(){$$('[data-chart]').forEach(el=>el.innerHTML='');$$('[data-chart]').forEach(el=>{const f=CH[el.dataset.chart];if(!f)return;const w=Math.max(240,el.clientWidth||600),h=el.clientHeight||300;try{el.innerHTML=f(w,h)}catch(e){console.error(e);el.innerHTML=empty('Chart error: '+e.message)}})}
+
+/* ===================================================================== shell */
+const NAV=[['command','◎','Command','總覽','Home'],['groups','▤','Industry Groups','行業組別','Groups'],['rotation','⟲','Rotation','板塊輪動','Rotation'],['catalysts','ϟ','Catalysts','催化劑','Catalyst'],['earnings','◷','Earnings','業績','Earnings'],['market','♡','Market Health','大市健康','Market'],['data','⇪','Data & History','數據及歷史','Data']];
+const FSS=[1,1.1,1.2,1.32,1.45];const MOB=()=>innerWidth<=900;const FS=()=>+S.ui.fs||1.2;
+function renderShell(){document.documentElement.dataset.theme=S.ui.theme;document.documentElement.style.setProperty('--fs',FS());document.body.className='lang-'+S.ui.lang;
+ const fi=FSS.indexOf(FS());$('#fsSeg').innerHTML=`<button data-act="fs" data-v="-1" data-tip="Smaller text" ${fi<=0?'disabled style="opacity:.35"':''}>A−</button><button data-act="fs" data-v="1" data-tip="Larger text" ${fi>=FSS.length-1?'disabled style="opacity:.35"':''} style="font-weight:800">A+</button>`;
+ $('#nav').innerHTML=NAV.map(([k,ic,en,zh,sh])=>`<button class="${S.ui.page===k?'on':''}" data-act="nav" data-v="${k}"><span class="ic">${ic}</span><span><span class="lbtxt">${en}</span><span class="lbsh">${sh}</span><small>${zh}</small></span></button>`).join('')+
+  `<div class="navfoot">Click any ticker for its cross-agent view.<br>Keys: 1–7 pages · L language · Esc close</div>`;
+ $('#langSeg').innerHTML=[['en','EN'],['zh','繁'],['both','EN+繁']].map(([k,l])=>`<button class="${S.ui.lang===k?'on':''}" data-act="lang" data-v="${k}">${l}</button>`).join('');
+ $('#fresh').innerHTML=Object.entries(KINDS).map(([k,K])=>{const a=S.data[k]?.asOf,hrs=ageH(a),c=hrs==null?'':hrs<24?'g':hrs<72?'a':'r';
+  return `<span class="fchip" data-act="nav" data-v="data" data-tip="${esc(`${K.name}\nAs of ${fmtTs(a)}\nSource: ${S.meta[k]?.source||'–'}`)}"><i class="dot ${c}"></i>${K.ico}${hrs!=null?` · ${hrs<1?'<1':Math.round(hrs)}h`:''}</span>`}).join('');
+ const samp=Object.keys(KINDS).filter(k=>S.meta[k]?.source==='sample').length;
+ $('#sampBadge').innerHTML=samp?`<span class="samp" data-act="nav" data-v="data" data-tip="${samp} of ${Object.keys(KINDS).length} feeds are illustrative sample data — not real market data. MarketSurge, Briefing.com and Market Health are seeded from your screenshots. Load your agents' JSON on the Agent Data page.">SAMPLE<span class="lg"> DATA</span> ${samp}/${Object.keys(KINDS).length}</span>`:'';
+ renderRibbon()}
+function renderRibbon(){const ms=S.data.marketsurge||{},ex=ms.exposure||{},b=S.data.broad||{},rg=D.regime,dd=ms.distDays||{},sa=ms.stockAction||{},y10=(b.yields||[]).find(y=>y.tenor==='10Y');
+ const lv={g:'var(--up)',a:'var(--warn)',r:'var(--dn)'}[rg.lv]||'var(--faint)',ddc=n=>n>=5?'dn':n>=4?'wn':'';
+ const vchg=isNum(b.vix?.chgPct)?sgn(b.vix.chgPct,2,'%'):sgn(b.vix?.chg),vcl=cls(-(isNum(b.vix?.chgPct)?b.vix.chgPct:b.vix?.chg));
+ const ych=y10?(isNum(y10.chgBp)?sgn(y10.chgBp,0,' bp'):sgn(y10.chgPct,2,'%')):'',ycl=y10?cls(-(isNum(y10.chgBp)?y10.chgBp:y10.chgPct)):'';
+ const t=[
+  `<div class="rb" data-act="nav" data-v="market"><div class="k">Exposure · 建議持倉</div><div class="v">${esc(ex.range||(isNum(ex.pct)?ex.pct+'%':'–'))}</div><div class="s">${ex.prevRange?'was '+esc(ex.prevRange):esc(ex.outlook||'')}</div><div class="minibar"><i style="width:${ex.pct||0}%;background:${lv}"></i></div></div>`,
+  `<div class="rb" data-act="nav" data-v="market" data-tip="Regime checklist: ${rg.n} of ${rg.tot} checks pass (unanswered checks are skipped).\nComputed from agent data — a sanity check, not a signal."><div class="k">Regime · 大市</div><div class="v" style="color:${lv}">${rg.n}/${rg.tot} ${rg.label}</div><div class="s">${rg.chk.filter(c=>c.ok===false).length} checks failing</div></div>`];
+ if(isNum(sa.upOnVol)||isNum(sa.downOnVol))t.push(`<div class="rb" data-act="nav" data-v="market"><div class="k">Up / down on volume</div><div class="v"><span class="up">${sa.upOnVol??'–'}</span> / <span class="dn">${sa.downOnVol??'–'}</span></div><div class="s">near pivot ${sa.nearPivot??'–'} · breakouts ${sa.breakingOut??'–'}</div></div>`);
+ if(isNum(dd.SPY?.count)||isNum(dd.QQQ?.count))t.push(`<div class="rb" data-act="nav" data-v="market"><div class="k">Distribution days</div><div class="v"><span class="${ddc(dd.SPY?.count)}">SPY ${dd.SPY?.count??'–'}</span> · <span class="${ddc(dd.QQQ?.count)}">QQQ ${dd.QQQ?.count??'–'}</span></div><div class="s">rolling 25 sessions</div></div>`);
+ t.push(`<div class="rb" data-act="nav" data-v="market"><div class="k">VIX</div><div class="v">${num(b.vix?.value,2)}</div><div class="s ${vcl}">${vchg}</div></div>`,
+  `<div class="rb" data-act="nav" data-v="market"><div class="k">Fear &amp; Greed</div><div class="v">${b.fearGreed?.value??'–'}</div><div class="s">${esc(b.fearGreed?.label||'')}</div></div>`,
+  `<div class="rb" data-act="nav" data-v="market"><div class="k">PCC / PCCE</div><div class="v">${num(b.putCall?.pcc,2)} / ${num(b.putCall?.pcce,2)}</div><div class="s">put / call</div></div>`,
+  `<div class="rb" data-act="nav" data-v="market"><div class="k">US 10Y</div><div class="v">${y10?num(y10.value,3)+'%':'–'}</div><div class="s ${ycl}">${ych}</div></div>`);
+ $('#ribbon').innerHTML=t.join('')}
+
+/* ===================================================================== reusable bits */
+const grpRow=g=>`<div class="row click" data-act="grp" data-v="${g.id}"><span class="rkc ${rk(g.today)}">${g.today??'–'}</span><span class="nm" title="${esc(g.name)}">${esc(g.name)}</span>${dl(g.d1w)}<span class="chips">${g.leaders.map(l=>tkBtn(l.ticker,l.rs)).join('')}</span></div>`;
+function srcDots(t){const s=(D.sec[t]||[]).length,x=D.xs[t];return `<span class="srcs"><i class="on" data-tip="Briefing.com">B</i><i class="${s?'on':''}" data-tip="${s?`SEC: ${s} filing(s) matched`:'SEC: no filing matched'}">S</i><i class="${x!=null?'on':''}" data-tip="${x!=null?`X sentiment ${sgn(x,2)}`:'X: no sentiment read'}">X</i></span>`}
+function gapCard(it,maxG){const pr=pendingReasons(it),c=it.gap>=0?'var(--up)':'var(--dn)',g=D.t2g[it.ticker]?.g||D.groups.find(x=>x.name===it.group),xs=D.xs[it.ticker],sec=D.sec[it.ticker]||[];
+ return `<div class="cc ${pr.length?'pend':''}">
+ <div class="cc-top">${tkBtn(it.ticker)}<span class="gapbar" style="color:${c}"><i style="width:${Math.min(100,Math.abs(it.gap)/maxG*100)}%;background:${c}"></i><span>${sgn(it.gap,1,'%')}</span></span><span class="nmx">${esc(it.name||'')}</span>
+ <span class="meta">${isNum(it.price)?'$'+num(it.price,2):''}${it.preVol?` · vol ${esc(it.preVol)}`:''}${it.time?` · ${esc(it.time)}`:''} ${srcDots(it.ticker)}</span></div>
+ <div class="cc-tags">${(it.tags||[]).map(tag).join('')}${g?`<span class="tag" style="color:var(--muted);background:var(--panel)" data-tip="${esc(g.name)}">Group #${g.today}</span>`:''}</div>
+ <div class="cc-head">${L(hlEn(it),hlZh(it))}</div>
+ ${pr.length?`<div class="pendbox">⏳ ${pr.map(esc).join(' · ')}</div>`:''}
+ ${(it.detail_en||it.detail_zh||sec.length||xs!=null||it.ref)?`<details><summary>Details${S.ui.lang!=='en'?' · 詳情':''}</summary><div class="det">${L(it.detail_en,it.detail_zh)}</div>
+  <div class="ctx">${sec.map(f=>`<span>${esc(f.form)}${f.item?' '+esc(f.item):''} · ${esc(f.type||'')}${f.grade?' · Grade '+esc(f.grade):''}</span>`).join('')}${xs!=null?`<span>X sentiment <b class="${cls(xs)}">${sgn(xs,2)}</b></span>`:''}${g?`<span>${esc(g.name)} · Δ1W ${sgn(g.d1w,0)} · Δ3M ${sgn(g.d3m,0)}</span>`:''}${it.ref?`<span class="fnt">ref ${esc(it.ref)}</span>`:''}</div></details>`:''}</div>`}
+function sentBar(v){if(!isNum(v))return '<span class="fnt">–</span>';const c=v>=0?'var(--up)':'var(--dn)',w=Math.abs(v)*50;return `<div class="dv" data-tip="Sentiment ${sgn(v,2)} (−1 to +1)"><i style="${v>=0?`left:50%`:`right:50%`};width:${w}%;background:${c}"></i></div>`}
+
+/* ===================================================================== pages */
+const PAGES={};
+const gradeChip=f=>f.seller?`<span class="tag" style="color:var(--dn);background:var(--dnbg)" data-tip="Identifiable seller / supply overhang">SELLER</span>`:f.grade?`<span class="tag" style="color:var(--${f.grade==='A'?'up':f.grade==='B'?'warn':'dn'});background:var(--panel2)">Grade ${esc(f.grade)}</span>`:'<span class="fnt">—</span>';
+const guideTag=g=>{const c=GUIDE_C[g]||'var(--faint)';return `<span class="tag" style="color:${c};background:color-mix(in srgb,${c} 14%,transparent)">${esc(g||'–')}</span>`};
+function morningCard(full){const mo=S.data.briefing?.morning;if(!mo)return empty('No Morning In Play summary loaded.');
+ const ov=mo.overseas||[];
+ return `<div class="bline">${L(mo.bottomLine_en,mo.bottomLine_zh)}</div>
+ ${(mo.futures||[]).length?`<div class="mchips">${mo.futures.map(f=>`<span class="mc ${cls(f.chg)}"><small>${esc(f.name)} fut.</small><b>${sgn(f.chg,0)}</b>${isNum(f.level)?`<small>${num(f.level,0).replace(/\B(?=(\d{3})+(?!\d))/g,',')}</small>`:''}</span>`).join('')}</div>`:''}
+ ${(mo.econ||[]).length?`<table class="mini"><tr><th class="l">Release</th><th>Actual</th><th>Est.</th><th>Prior</th></tr>${mo.econ.map(e=>{const a=parseFloat(e.actual),es=parseFloat(e.est),diff=isNum(a)&&isNum(es)&&a!==es;return `<tr><td class="l">${esc(e.name)}</td><td><b class="${diff?'wn':''}" ${diff?'data-tip="Differs from estimate"':''}>${esc(e.actual||'–')}</b></td><td class="fnt">${esc(e.est||'–')}</td><td class="fnt">${esc(e.prior||'–')}</td></tr>`}).join('')}</table>`:''}
+ ${full&&ov.length?`<div class="mchips sm">${ov.map(o=>`<span class="mc ${cls(o.chg)}"><small>${esc(o.name)}</small><b>${sgn(o.chg,1,'%')}</b></span>`).join('')}</div>`:''}
+ ${(mo.bullets_en||mo.bullets_zh||[]).length?`<details class="more2"><summary>More detail${S.ui.lang!=='en'?' · 更多':''}</summary><ul>${(mo.bullets_en||mo.bullets_zh).map((e,i)=>`<li>${L(mo.bullets_en?.[i],mo.bullets_zh?.[i])}</li>`).join('')}</ul></details>`:''}`}
+function scanCard(){const sc=S.data.briefing?.scanx;if(!sc)return '';const has=new Set(D.gaps.map(g=>g.ticker));
+ const chip=x=>`<button class="sc ${cls(x.gap)} ${has.has(x.ticker)?'hc':''}" data-act="tk" data-v="${esc(x.ticker)}" ${has.has(x.ticker)?'data-tip="Has a catalyst card"':''}>${esc(x.ticker)} <b>${sgn(x.gap,1,'%')}</b></button>`;
+ return `<div class="card"><h3>${H('Early gappers','早段跳空')} <span class="hz">SCANX ${esc(sc.time||'')} · ticker + gap only</span></h3>
+  <div class="scrow"><span class="lbl up">▲ ${(sc.up||[]).length}</span>${(sc.up||[]).map(chip).join('')}</div>
+  <div class="scrow"><span class="lbl dn">▼ ${(sc.down||[]).length}</span>${(sc.down||[]).map(chip).join('')}</div>
+  <div class="cap" style="margin:6px 0 0">Outlined = has a catalyst card. Tap any ticker for everything the agents have on it.</div></div>`}
+
+PAGES.command=()=>{const ms=S.data.marketsurge||{},ex=ms.exposure||{},rg=D.regime,br=S.data.briefing||{},ic=ms.indexCloses,sc=br.scanx;
+ const lead=D.groups.filter(g=>g.today!=null).sort((a,b)=>a.today-b.today).slice(0,8);
+ const acc=D.groups.filter(g=>g.d1w!=null).sort((a,b)=>b.d1w-a.d1w).slice(0,3),dec=D.groups.filter(g=>g.d1w!=null).sort((a,b)=>a.d1w-b.d1w).slice(0,3);
+ const ups=D.gaps.filter(g=>g.gap>0).sort((a,b)=>b.gap-a.gap).slice(0,5),dns=D.gaps.filter(g=>g.gap<0).sort((a,b)=>a.gap-b.gap).slice(0,5);
+ const pend=D.gaps.filter(g=>pendingReasons(g).length).length,lv=rg.lv||'a';
+ const moves=(S.data.rrg?.panels||[]).flatMap(p=>rrgMoves(p).filter(m=>m.prev&&m.now&&m.prev!==m.now));
+ const gr=it=>`<div class="row click" data-act="tk" data-v="${esc(it.ticker)}"><span class="tkr">${esc(it.ticker)}</span><span class="gp ${cls(it.gap)}">${sgn(it.gap,1,'%')}</span><span class="hl">${L(hlEn(it),hlZh(it))}</span>${pendingReasons(it).length?'<span class="wn" data-tip="Pending enrichment">⏳</span>':''}</div>`;
+ const gl=g=>`<div class="row click" data-act="grp" data-v="${g.id}"><span class="rkc ${rk(g.today)}">${g.today}</span><span class="nm">${esc(g.name)}</span>${dl(g.d1w)}</div>`;
+ const rep=[...D.earn.reported].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,4),wk=br.earnings?.whispers;
+ const notable=D.filings.filter(f=>f.grade==='A'||f.seller||f.impact<0).slice(0,4);
+ return `<div class="hero"><div class="hl">
+  <div class="kick">${fmtDay(br.session||br.asOf||ms.asOf,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · daily brief</div>
+  <h1><span class="pill ${lv}">${rg.label}${S.ui.lang!=='en'&&rg.zh?' '+rg.zh:''}</span> Exposure ${esc(ex.range||(isNum(ex.pct)?ex.pct+'%':'–'))}${ex.prevRange?` <span class="was">was ${esc(ex.prevRange)}</span>`:''}</h1>
+  ${ex.bigPicture_en||ex.bigPicture_zh?`<div class="bp">${L(ex.bigPicture_en,ex.bigPicture_zh)}</div>`:''}
+  ${ic?.items?.length?`<div class="mchips">${ic.items.map(x=>`<span class="mc ${cls(x.chgPct)}"><small>${esc(x.name)}</small><b>${sgn(x.chgPct,2,'%')}</b></span>`).join('')}</div>`:''}
+  <div class="lines"><div>Regime checklist <b>${rg.n}/${rg.tot}</b> · ${D.gaps.length} catalyst cards${sc?` · ${(sc.up||[]).length}▲ ${(sc.down||[]).length}▼ early gappers`:''} · <span class="${pend?'wn':''}">${pend} pending</span></div></div></div></div>
+ <div class="grid g12">
+  <div class="card s6"><h3>${H('Morning In Play','早盤焦點')}${asof(br.asOf,'Briefing.com')}</h3>${morningCard(false)}</div>
+  <div class="card s6"><h3>${H('Rotation snapshot','輪動快照')}<button class="more" data-act="nav" data-v="rotation">Rotation →</button></h3>
+   ${moves.length?`<div class="cap">ETF quadrant changes</div><div class="rrgch">${moves.map(mvChip).join('')}</div>`:''}
+   <div class="cap" style="margin-top:10px">Industry groups — biggest 1-week moves</div>${acc.map(gl).join('')}${dec.map(gl).join('')}</div>
+  <div class="card s6"><h3>${H('Gap up','高開')}<button class="more" data-act="nav" data-v="catalysts">All →</button></h3>${ups.map(gr).join('')||empty('No gap-up catalysts.')}</div>
+  <div class="card s6"><h3>${H('Gap down','低開')}<button class="more" data-act="nav" data-v="catalysts">All →</button></h3>${dns.map(gr).join('')||empty('No gap-down catalysts.')}</div>
+  <div class="card s6"><h3>${H('Leading groups','領先組別')}${asof(ms.rsAsOf,'RS ranks')}<button class="more" data-act="nav" data-v="groups">All →</button></h3>${lead.map(grpRow).join('')||empty()}</div>
+  <div class="card s6"><h3>${H('Earnings','業績')}<button class="more" data-act="nav" data-v="earnings">Tracker →</button></h3>
+   ${rep.map(e=>`<div class="row click" data-act="tk" data-v="${esc(e.ticker)}"><span class="tkr">${esc(e.ticker)}</span>${guideTag(e.guidance)}<span class="nm fnt">${esc(e.guide_en||'')}</span><span class="gp ${cls(e.reaction)}">${sgn(e.reaction,1,'%')}</span></div>`).join('')||empty('No reported results loaded.')}
+   ${wk?.top?.length?`<div class="cap" style="margin-top:10px">Most anticipated · week of ${fmtDay(wk.week,{day:'numeric',month:'short'})}</div><div class="chipwrap">${wk.top.map(t=>tkBtn(t)).join('')}</div>`:''}</div>
+  <div class="card s6"><h3>${H('SEC — notable filings','重要申報')}<button class="more" data-act="nav" data-v="catalysts">All →</button></h3>
+   ${notable.map(f=>`<div class="row click" data-act="tk" data-v="${esc(f.ticker)}"><span class="tkr">${esc(f.ticker)}</span>${tag(f.type)}<span class="hl">${L(f.summary_en,f.summary_zh)}</span>${gradeChip(f)}</div>`).join('')||empty()}</div>
+  <div class="card s6"><h3>${H('Social themes','X 熱門主題')}<button class="more" data-act="nav" data-v="catalysts">All →</button></h3>
+   ${[...D.themes].sort((a,b)=>b.chg-a.chg).slice(0,5).map(t=>`<div class="row"><span class="nm">${L(t.theme,t.theme_zh)}</span><span class="d ${cls(t.chg)}">${sgn(t.chg,0,'%')}</span><span style="width:64px">${sentBar(t.sent)}</span></div>`).join('')||empty()}</div>
+ </div>`};
+
+/* ---- Industry Groups */
+const IGCOLS=[['name','Group','l'],['rs','RS'],['k0','This wk'],['k1','Last wk'],['k2','1M'],['k3','3M'],['k4','6M'],['d1w','Δ1W'],['d1m','Δ1M'],['d3m','Δ3M'],['path','Rank path','c',1],['lead','Top-3 RS','l',1]];
+const QUICK=[['all','All'],['acc','Accelerating Δ1W ≥ 3'],['dec','Decelerating Δ1W ≤ −3'],['new','New to top 25 (1M)'],['climb','Climbing Δ3M ≥ 10']];
+const SORTS=[['k0','Rank'],['rs','RS'],['d1w','Δ1W'],['d1m','Δ1M'],['d3m','Δ3M']];
+const igKey=()=>/^(k[0-4]|rs|name|d1w|d1m|d3m)$/.test(S.ui.ig.sort)?S.ui.ig.sort:'k0';
+function igRows(){const u=S.ui.ig,q=u.q.trim().toLowerCase();let G=D.groups.filter(g=>{
+  if(u.top25&&!(g.today<=25))return false;if(u.sectors.length&&!u.sectors.includes(g.sector))return false;
+  if(q&&!(g.name.toLowerCase().includes(q)||g.sector.toLowerCase().includes(q)||g.leaders.some(l=>String(l.ticker).toLowerCase().includes(q))))return false;
+  if(u.quick==='acc')return (g.d1w??-99)>=3;if(u.quick==='dec')return (g.d1w??99)<=-3;if(u.quick==='new')return (g.r[2]??0)>25&&g.today<=25;if(u.quick==='climb')return (g.d3m??-99)>=10;return true});
+ const k=igKey(),val=g=>k==='name'?g.name:k[0]==='k'?(g.r[+k[1]]??9999):k==='rs'?(g.rs??-1):(g[k]??-9999);
+ G.sort((a,b)=>{const x=val(a),y=val(b);return (typeof x==='string'?x.localeCompare(y):x-y)*u.dir});return G}
+function igBody(){const G=igRows();if(!G.length)return `<tr><td colspan="12">${empty('No groups match these filters.')}</td></tr>`;
+ return G.map(g=>`<tr class="click" data-act="grp" data-v="${g.id}"><td class="l"><div class="gname">${esc(g.name)}</div><div class="gsec">${esc(g.sector)}</div></td><td><b>${g.rs??'–'}</b></td>${g.r.map((r,i)=>`<td><span class="rkc ${i===0?rk(r):''}" ${i?'style="color:var(--muted)"':''}>${r??'–'}</span></td>`).join('')}
+ <td>${dl(g.d1w)}</td><td>${dl(g.d1m)}</td><td>${dl(g.d3m)}</td><td class="c">${spark(rankPath(g),84,22,{invert:true,color:(g.d3m||0)>=0?'var(--up)':'var(--dn)'})}</td><td class="l">${g.leaders.map(l=>tkBtn(l.ticker,l.rs)).join(' ')}</td></tr>`).join('')}
+function igList(){const G=igRows();if(!G.length)return empty('No groups match these filters.');
+ return G.map(g=>`<div class="igc" data-act="grp" data-v="${g.id}"><div class="igt"><span class="rkc ${rk(g.today)}">${g.today??'–'}</span><div class="ign"><b>${esc(g.name)}</b><small>RS ${g.rs??'–'} · was #${g.r[1]??'–'} last wk</small></div>${spark(rankPath(g),60,24,{invert:true,color:(g.d3m||0)>=0?'var(--up)':'var(--dn)'})}</div>
+ <div class="igd"><span>1W ${dl(g.d1w)}</span><span>1M ${dl(g.d1m)}</span><span>3M ${dl(g.d3m)}</span></div>${g.leaders.length?`<div class="igl">${g.leaders.map(l=>tkBtn(l.ticker,l.rs)).join('')}</div>`:''}</div>`).join('')}
+PAGES.groups=()=>{const u=S.ui.ig,ms=S.data.marketsurge||{},secs=[...new Set(D.groups.map(g=>g.sector))].sort(),k=igKey();
+ return `<div class="ph"><h2>Industry Groups<span class="hz2">行業組別</span></h2><p>MarketSurge rank of 197 groups. Δ = places climbed vs that period (positive = stronger). RS = group RS rating today.</p></div>
+ <div class="fbar"><input class="inp" data-inp="igq" placeholder="Search group or ticker…" value="${esc(u.q)}">
+  <button class="tgl ${u.top25?'on':''}" data-act="top25"><span class="sw"></span>Top 25</button>
+  <span class="lbl">Sort</span><div class="seg">${SORTS.map(([s,l])=>`<button class="${k===s?'on':''}" data-act="igsortset" data-v="${s}">${l}</button>`).join('')}</div>
+  <button class="clr" data-act="igclear">Clear</button></div>
+ <div class="fbar chiprow"><div class="seg">${QUICK.map(([q,l])=>`<button class="${u.quick===q?'on':''}" data-act="quick" data-v="${q}">${l}</button>`).join('')}</div></div>
+ ${secs.length>1?`<div class="fbar chiprow"><span class="lbl">Sector</span>${secs.map(s=>`<button class="chip ${u.sectors.includes(s)?'on':''}" data-act="sector" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+ <div class="card"><h3>${H('All groups','全部組別')} <span class="hz" id="igCount">${igRows().length} of ${D.groups.length}</span>${ms.weekEnding?`<span class="hz">· week ending ${esc(fmtDay(ms.weekEnding,{day:'numeric',month:'short'}))}</span>`:''}${asof(ms.rsAsOf,'Today RS')}</h3>
+ <div class="tblw hide-m"><table class="tbl"><thead><tr>${IGCOLS.map(([c,l,a,ns])=>`<th class="${a||''} ${ns?'':'s'}" ${ns?'':`data-act="igsort" data-v="${c}"`}>${l}${k===c?` <span class="ar">${u.dir>0?'▲':'▼'}</span>`:''}</th>`).join('')}</tr></thead>
+ <tbody id="igBody">${igBody()}</tbody></table></div><div class="show-m" id="igList">${igList()}</div></div>`};
+
+/* ---- Rotation */
+function rrgSummary(){const P=S.data.rrg?.panels||[];return P.map(p=>{const mv=rrgMoves(p),ch=mv.filter(m=>m.prev&&m.now&&m.prev!==m.now),by=q=>mv.filter(m=>m.now===q);
+ return `<div class="rrgs"><div class="rrgt">${H(p.title||p.id,p.title_zh)}</div>
+ <div class="rrgch">${ch.length?ch.map(mvChip).join(''):'<span class="fnt">No quadrant changes</span>'}</div>
+ <div class="rrgq">${['lead','imp','weak','lag'].map(q=>`<div><span class="qd" style="color:${QC[q]}">${qn(q)}</span>${by(q).map(m=>`<button class="chip ${S.ui.rrgSel===m.sym?'on':''}" data-act="rrgsel" data-v="${esc(m.sym)}">${esc(m.sym)}</button>`).join('')||'<span class="fnt">—</span>'}</div>`).join('')}</div></div>`}).join('')}
+PAGES.rotation=()=>{const G=D.groups,u=S.ui.rot,R=S.data.rrg,RP=R?.panels||[];
+ const lst=(title,zh,arr,key)=>`<div class="card"><h3>${H(title,zh)}</h3>${arr.map(g=>`<div class="row click" data-act="grp" data-v="${g.id}"><span class="rkc ${rk(g.today)}">${g.today}</span><span class="nm" title="${esc(g.name)}">${esc(g.name)}</span>${dl(g[key])}</div>${g.leaders.length?`<div class="igl" style="justify-content:flex-end;padding:0 4px 6px">${g.leaders.map(l=>tkBtn(l.ticker,l.rs)).join('')}</div>`:''}`).join('')||empty()}</div>`;
+ const f=(k,dir)=>G.filter(g=>g[k]!=null&&g[k]*dir>0).sort((a,b)=>(b[k]-a[k])*dir).slice(0,3);
+ const secAgg={};G.filter(g=>g.today<=25).forEach(g=>{const s=secAgg[g.sector]=secAgg[g.sector]||{n:0,d:0,w:0,names:[]};s.n++;s.d+=g.d3m||0;s.w+=g.d1w||0;s.names.push('#'+g.today+' '+g.name)});
+ const secs=Object.entries(secAgg).sort((a,b)=>b[1].d-a[1].d),md=Math.max(1,...secs.map(s=>Math.abs(s[1].d))),mw=Math.max(1,...secs.map(s=>Math.abs(s[1].w)));
+ const div=(v,m)=>`<div class="dv"><i style="${v>=0?'left:50%':'right:50%'};width:${Math.abs(v)/m*50}%;background:${v>=0?'var(--up)':'var(--dn)'}"></i></div>`;
+ return `<div class="ph"><h2>Rotation<span class="hz2">板塊輪動</span></h2><p>ETF rotation (RRG) first, then industry-group rotation. Tap a symbol to isolate it on the chart.</p></div>
+ <div class="grid g12">
+  ${RP.length?`<div class="card s12"><h3>${H('What changed','輪動變化')}${asof(R.asOf,'RRG')}${S.ui.rrgSel?`<button class="more" data-act="rrgsel" data-v="${esc(S.ui.rrgSel)}">Show all ✕</button>`:''}</h3>${rrgSummary()}</div>
+  ${RP.map((p,i)=>`<div class="card s6"><h3>${H(p.title||p.id,p.title_zh)}</h3><div class="chart" data-chart="rrg${i}" style="height:400px"></div></div>`).join('')}`:''}
+  <div class="card s8 fill"><h3>${H('Industry-group rotation map','行業組別輪動象限')}<span class="seg" style="margin-left:auto">${[['top','Top 25'],['all','All']].map(([k,l])=>`<button class="${u.scope===k?'on':''}" data-act="rotscope" data-v="${k}">${l}</button>`).join('')}</span></h3>
+   <div class="chart" data-chart="quad" style="min-height:420px"></div>
+   <div class="legend"><span><i style="background:var(--q-lead)"></i>Leading · accelerating</span><span><i style="background:var(--q-emerg)"></i>Emerging</span><span><i style="background:var(--q-cool)"></i>Leading · cooling</span><span><i style="background:var(--q-fade)"></i>Fading</span></div></div>
+  <div class="s4" style="display:grid;gap:14px;align-content:start">
+   ${lst('Top 3 accelerators · 1W','一週加速',f('d1w',1),'d1w')}${lst('Bottom 3 decelerators · 1W','一週減速',f('d1w',-1),'d1w')}</div>
+  <div class="card s8 fill"><h3>${H('Rank paths','排名軌跡')}<span class="seg" style="margin-left:auto">${[['top','Top 10'],['climb','3M climbers'],['fall','3M decliners']].map(([k,l])=>`<button class="${u.bump===k?'on':''}" data-act="bump" data-v="${k}">${l}</button>`).join('')}</span></h3>
+   <div class="cap">Rank 1 at top (log scale). Green = climbed over 3M, red = fell.</div><div class="chart" data-chart="bump" style="min-height:360px"></div></div>
+  <div class="s4" style="display:grid;gap:14px;align-content:start">
+   ${lst('Top 3 climbers · 3M','三個月上升',f('d3m',1),'d3m')}${lst('Bottom 3 decliners · 3M','三個月下跌',f('d3m',-1),'d3m')}</div>
+  <div class="card s12"><h3>${H('Sector flow — top-25 groups','板塊資金流向')}</h3><div class="cap">Rank places climbed by each sector's top-25 groups: 3M = trend, 1W = still building?</div>
+   <div class="heat sflow fnt" style="font-size:calc(10.5px*var(--fs));text-transform:uppercase;letter-spacing:.06em"><span>Sector</span><span>Groups</span><span style="text-align:center">3M</span><span></span><span style="text-align:center">1W</span><span></span></div>
+   ${secs.map(([s,v])=>`<div class="heat sflow" data-tip="${esc(v.names.join('\n'))}"><span>${esc(s)}</span><span class="mut">${v.n}</span>${div(v.d,md)}<span class="d ${cls(v.d)}" style="text-align:right">${sgn(v.d,0)}</span>${div(v.w,mw)}<span class="d ${cls(v.w)}" style="text-align:right">${sgn(v.w,0)}</span></div>`).join('')||empty()}</div>
+ </div>`};
+
+/* ---- Catalysts */
+function catFiltered(){const u=S.ui.cat,q=u.q.trim().toUpperCase();return D.gaps.filter(it=>{
+ if(u.tags.length&&!(it.tags||[]).some(t=>u.tags.includes(t)))return false;if(u.pend&&!pendingReasons(it).length)return false;
+ if(Math.abs(it.gap)<u.min)return false;if(q&&!(it.ticker.toUpperCase().includes(q)||(it.name||'').toUpperCase().includes(q)))return false;return true})
+ .sort((a,b)=>u.sort==='time'?String(b.time||'').localeCompare(String(a.time||'')):Math.abs(b.gap)-Math.abs(a.gap))}
+function catCols(){const u=S.ui.cat,F=catFiltered(),mx=Math.max(1,...D.gaps.map(g=>Math.abs(g.gap)));const ups=F.filter(x=>x.gap>=0),dns=F.filter(x=>x.gap<0);
+ const col=(t,zh,arr,c)=>`<div><div class="colh"><span class="${c}">${c==='up'?'▲':'▼'}</span>${H(t,zh)}<span class="n">${arr.length}</span></div>${arr.map(x=>gapCard(x,mx)).join('')||empty('Nothing matches.')}</div>`;
+ if(u.dir==='up')return col('Gap up','高開',ups,'up');if(u.dir==='down')return col('Gap down','低開',dns,'dn');
+ return `<div class="cols2">${col('Gap up','高開',ups,'up')}${col('Gap down','低開',dns,'dn')}</div>`}
+PAGES.catalysts=()=>{const u=S.ui.cat,br=S.data.briefing||{},tags=[...new Set(D.gaps.flatMap(g=>g.tags||[]))],types=[...new Set(D.filings.map(f=>f.type).filter(Boolean))],st=S.ui.sec.types;
+ const fil=D.filings.filter(f=>!st.length||st.includes(f.type)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const pendN=D.gaps.filter(g=>pendingReasons(g).length).length;
+ return `<div class="ph"><h2>Catalysts<span class="hz2">催化劑</span>${br.session?`<span class="hz2">· session ${esc(br.session)}</span>`:''}</h2><p>One line per mover. Tap "Details" for the full text. B / S / X = which agents back the item; dashed amber = still being enriched.</p></div>
+ <div class="grid g12" style="margin-bottom:14px">
+  <div class="card s6"><h3>${H('Morning In Play','早盤焦點')} <span class="hz">${esc(br.morning?.time||'')}</span>${asof(br.asOf,'Briefing.com')}</h3>${morningCard(true)}</div>
+  <div class="s6">${scanCard()}</div></div>
+ <div class="fbar"><div class="seg">${[['all','All'],['up','Up'],['down','Down']].map(([k,l])=>`<button class="${u.dir===k?'on':''}" data-act="catdir" data-v="${k}">${l}</button>`).join('')}</div>
+  <input class="inp" data-inp="catq" placeholder="Ticker…" value="${esc(u.q)}" style="max-width:160px">
+  <div class="seg">${[0,3,5,10].map(m=>`<button class="${u.min===m?'on':''}" data-act="catmin" data-v="${m}">${m?'≥'+m+'%':'Any'}</button>`).join('')}</div>
+  <button class="tgl ${u.pend?'on':''}" data-act="catpend"><span class="sw"></span>Pending <span class="wn">(${pendN})</span></button>
+  <button class="clr" data-act="catclear">Clear</button></div>
+ ${tags.length?`<div class="fbar chiprow"><span class="lbl">Type</span>${tags.map(t=>`<button class="chip ${u.tags.includes(t)?'on':''}" data-act="cattag" data-v="${esc(t)}">${esc(t)}${S.ui.lang!=='en'&&TAGZ[t]&&TAGZ[t]!==t?' '+TAGZ[t]:''}</button>`).join('')}</div>`:''}
+ <div id="catCols">${catCols()}</div>
+ <div class="grid g12" style="margin-top:14px">
+  <div class="card s7"><h3>${H('SEC filings','SEC 申報')} <span class="hz">${fil.length}</span>${asof(S.data.sec?.asOf,'SEC agent')}</h3>
+   ${types.length?`<div class="chipwrap" style="margin-bottom:8px">${types.map(t=>`<button class="chip ${st.includes(t)?'on':''}" data-act="sectype" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+   <div class="tblw hide-m"><table class="tbl"><thead><tr><th class="l">Ticker</th><th class="l">Date</th><th class="l">Form</th><th class="l">Type</th><th class="c">Grade</th><th class="l">Summary</th></tr></thead><tbody>
+   ${fil.map(f=>`<tr class="click" data-act="tk" data-v="${esc(f.ticker)}"><td class="l"><b class="tkr">${esc(f.ticker)}</b> <span class="${cls(f.impact)}">${f.impact>0?'▲':f.impact<0?'▼':'•'}</span></td><td class="l fnt">${esc((f.date||'').slice(5))}</td><td class="l">${esc(f.form)}${f.item?' <span class="fnt">'+esc(f.item)+'</span>':''}</td><td class="l">${tag(f.type)}</td><td class="c">${gradeChip(f)}</td><td class="l wrap">${L(f.summary_en,f.summary_zh)}</td></tr>`).join('')||`<tr><td colspan="6">${empty()}</td></tr>`}</tbody></table></div>
+   <div class="show-m">${fil.map(f=>`<div class="mrow" data-act="tk" data-v="${esc(f.ticker)}"><div class="mtop"><b class="tkr">${esc(f.ticker)}</b><span class="${cls(f.impact)}">${f.impact>0?'▲':f.impact<0?'▼':'•'}</span>${tag(f.type)}<span class="fnt">${esc(f.form)} ${esc(f.item||'')}</span><span style="margin-left:auto">${gradeChip(f)}</span></div><div>${L(f.summary_en,f.summary_zh)}</div></div>`).join('')||empty()}</div></div>
+  <div class="s5" style="display:grid;gap:14px;align-content:start">
+   <div class="card"><h3>${H('X theme rotation','X 主題輪動')}${asof(S.data.x?.asOf,'X agent')}</h3><div class="cap">Mention change · sentiment (−1 to +1)</div>
+    ${[...D.themes].sort((a,b)=>b.chg-a.chg).map(t=>{const m=Math.max(1,...D.themes.map(x=>Math.abs(x.chg)));return `<div class="heat"><div>${L(t.theme,t.theme_zh)}<div class="igl" style="margin-top:3px">${(t.tickers||[]).map(x=>tkBtn(x)).join('')}</div></div>
+     <span class="d ${cls(t.chg)}" style="text-align:right">${sgn(t.chg,0,'%')}</span><div class="dv" data-tip="${esc((t.mentions||'–')+' mentions\n'+(t.note_en||''))}"><i style="${t.chg>=0?'left:50%':'right:50%'};width:${Math.abs(t.chg)/m*50}%;background:${t.chg>=0?'var(--up)':'var(--dn)'}"></i></div>${sentBar(t.sent)}</div>`}).join('')||empty()}</div>
+   <div class="card"><h3>${H('X alerts','X 突發')}</h3>
+    ${D.alerts.map(a=>{const sc=a.sev==='high'?'dn':a.sev==='med'?'warn':'faint';return `<div class="alert"><span class="fnt">${esc(a.time)}</span><span>${tkBtn(a.ticker)}</span><div><span class="sev" style="color:var(--${sc});background:color-mix(in srgb,var(--${sc}) 15%,transparent)">${esc(a.sev||'')}</span> ${L(a.text_en,a.text_zh)}</div></div>`}).join('')||empty()}</div>
+  </div></div>`};
+
+/* ---- Earnings */
+const wkChip=(t,top)=>{const g=D.t2g[t]?.g;return `<button class="tk ${top.has(t)?'star':''}" data-act="tk" data-v="${esc(t)}" ${g?`data-tip="${esc('Leader in #'+g.today+' '+g.name)}"`:''}>${top.has(t)?'★ ':''}${esc(t)}${g?`<small>#${g.today}</small>`:''}</button>`};
+function calCard(){const w=S.data.briefing?.earnings?.whispers,U=[...D.earn.upcoming].sort((a,b)=>(a.date||'').localeCompare(b.date||''));let h='';
+ if(U.length){const byDay={};U.forEach(e=>(byDay[e.date]=byDay[e.date]||[]).push(e));
+  h+=Object.entries(byDay).map(([d,arr])=>`<div class="daygrp"><div class="dd">${fmtDay(d,{weekday:'long',day:'numeric',month:'short'})}</div>${arr.map(e=>{const g=D.t2g[e.ticker]?.g;return `<div class="row click" data-act="tk" data-v="${esc(e.ticker)}"><span class="tkr">${esc(e.ticker)}</span><span class="tag" style="background:var(--panel2);color:var(--muted)">${esc(e.session||'')}</span><span class="nm fnt">EPS est ${num(e.epsEst,2)}${isNum(e.revEst)?' · Rev '+money(e.revEst):''}</span>${g?`<span class="rkc ${rk(g.today)}">#${g.today}</span>`:''}${isNum(e.impliedMove)?`<span class="mut">±${num(e.impliedMove)}%</span>`:''}</div>`}).join('')}</div>`).join('')}
+ if(w?.days?.length){const top=new Set(w.top||[]);
+  h+=`<div class="cap">Week of ${fmtDay(w.week,{day:'numeric',month:'short'})} · ★ = most anticipated${w.imageUrl?` · <a href="${esc(w.imageUrl)}" target="_blank" rel="noopener">source image ↗</a>`:''}</div>
+  <div class="wk">${w.days.map(d=>`<div class="wkd"><div class="dd">${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}</div>${['bmo','amc'].map(s=>(d[s]||[]).length?`<div class="wks"><span class="fnt">${s==='bmo'?'Before open':'After close'}</span><div>${d[s].map(t=>wkChip(t,top)).join('')}</div></div>`:'').join('')}</div>`).join('')}</div>`}
+ return h||empty('No earnings calendar loaded.')}
+PAGES.earnings=()=>{const R=D.earn.reported,n=R.length||1;
+ const pos=g=>/^(raised|above)$/i.test(g||''),neg=g=>/^(lowered|below)$/i.test(g||'');
+ const epsB=R.filter(e=>(surp(e.eps)??0)>0).length,revN=R.filter(e=>isNum(surp(e.rev))).length,revB=R.filter(e=>(surp(e.rev)??0)>0).length;
+ const trap=R.filter(e=>(surp(e.eps)??0)>0&&e.reaction<0),avg=R.length?R.reduce((a,e)=>a+(+e.reaction||0),0)/R.length:null;
+ const gs=[...new Set(R.map(e=>e.guidance).filter(Boolean))],sorted=[...R].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return `<div class="ph"><h2>Earnings<span class="hz2">業績</span></h2><p>A beat describes the past quarter; guidance is what the stock trades on.</p></div>
+ <div class="kpis">
+  <div class="kpi"><div class="k">Reported</div><div class="v">${R.length}</div></div>
+  <div class="kpi"><div class="k">EPS beat rate</div><div class="v">${R.length?Math.round(epsB/n*100)+'%':'–'}</div><div class="s">${epsB} of ${R.length}</div></div>
+  <div class="kpi"><div class="k">Revenue beat rate</div><div class="v">${revN?Math.round(revB/revN*100)+'%':'–'}</div><div class="s">${revB} of ${revN}</div></div>
+  <div class="kpi"><div class="k">Guide up / down</div><div class="v"><span class="up">${R.filter(e=>pos(e.guidance)).length}↑</span> <span class="dn">${R.filter(e=>neg(e.guidance)).length}↓</span></div><div class="s">${R.filter(e=>/mixed/i.test(e.guidance||'')).length} mixed</div></div>
+  <div class="kpi"><div class="k">Avg reaction</div><div class="v ${cls(avg)}">${sgn(avg,1,'%')}</div></div>
+  <div class="kpi" data-tip="EPS beat but the stock fell — usually a guidance problem"><div class="k">Beat &amp; sold ⚠</div><div class="v dn">${trap.length}</div><div class="s">${trap.map(e=>e.ticker).join(', ')||'none'}</div></div></div>
+ <div class="grid g12">
+  <div class="card s12"><h3>${H('Results','業績結果')}${asof(S.data.briefing?.asOf,'Briefing.com')}</h3>
+   <div class="tblw hide-m"><table class="tbl"><thead><tr><th class="l">Ticker</th><th class="l">Date</th><th>EPS</th><th>vs est.</th><th>Revenue</th><th>vs est.</th><th class="c">Guide</th><th>Reaction</th><th class="l">Takeaway</th></tr></thead><tbody>
+   ${sorted.map(e=>{const se=surp(e.eps),sr=surp(e.rev),tr=(se??0)>0&&e.reaction<0;return `<tr class="click" data-act="tk" data-v="${esc(e.ticker)}"><td class="l"><b class="tkr">${esc(e.ticker)}</b>${tr?' <span class="dn" data-tip="Beat but sold">⚠</span>':''}</td><td class="l fnt">${esc((e.date||'').slice(5))} ${esc(e.session||'')}</td>
+    <td>${num(e.eps?.actual,2)} <span class="fnt">/ ${num(e.eps?.est,2)}</span></td><td class="${cls(se)}">${sgn(se,1,'%')}</td><td>${money(e.rev?.actual)} <span class="fnt">/ ${money(e.rev?.est)}</span></td><td class="${cls(sr)}">${sgn(sr,1,'%')}</td>
+    <td class="c">${guideTag(e.guidance)}</td><td class="${cls(e.reaction)}"><b>${sgn(e.reaction,1,'%')}</b></td><td class="l wrap">${e.guide_en||e.guide_zh?`<div class="mut">Guide: ${L(e.guide_en,e.guide_zh)}</div>`:''}${L(e.takeaway_en,e.takeaway_zh)}</td></tr>`}).join('')||`<tr><td colspan="9">${empty()}</td></tr>`}
+   </tbody></table></div>
+   <div class="show-m">${sorted.map(e=>{const se=surp(e.eps),sr=surp(e.rev);return `<div class="mrow" data-act="tk" data-v="${esc(e.ticker)}"><div class="mtop"><b class="tkr">${esc(e.ticker)}</b>${guideTag(e.guidance)}<span class="fnt">${esc((e.date||'').slice(5))} ${esc(e.session||'')}</span><b class="gp ${cls(e.reaction)}" style="margin-left:auto">${sgn(e.reaction,1,'%')}</b></div>
+    <div class="fnt">EPS ${num(e.eps?.actual,2)} vs ${num(e.eps?.est,2)} <span class="${cls(se)}">${sgn(se,1,'%')}</span>${e.rev?` · Rev ${money(e.rev.actual)} <span class="${cls(sr)}">${sgn(sr,1,'%')}</span>`:''}</div>
+    ${e.guide_en||e.guide_zh?`<div class="mut">Guide: ${L(e.guide_en,e.guide_zh)}</div>`:''}<div>${L(e.takeaway_en,e.takeaway_zh)}</div></div>`}).join('')||empty()}</div></div>
+  <div class="card s6"><h3>${H('Reaction map','反應分佈')}</h3><div class="chart" data-chart="earn" style="height:300px"></div>
+   <div class="legend">${gs.map(g=>`<span><i style="background:${GUIDE_C[g]||'var(--faint)'};border-radius:50%"></i>Guide ${esc(g.toLowerCase())}</span>`).join('')}</div></div>
+  <div class="card s6"><h3>${H('Earnings calendar','業績日程')}</h3>${calCard()}</div>
+ </div>`};
+
+/* ---- Market health */
+PAGES.market=()=>{const b=S.data.broad||{},ms=S.data.marketsurge||{},ex=ms.exposure||{},rg=D.regime,dd=ms.distDays||{},sa=ms.stockAction||{},ic=ms.indexCloses;
+ const ixs=['SPY','QQQ','IWM','DIA'].filter(s=>D.ix[s]),span=ixs.length>=3?'s4':'s6';
+ const ixCard=s=>{const ix=ixN(D.ix[s]),n=dd[s]?.count;
+  const dots=isNum(n)?`<span class="ddots ${n>=5?'hot':''}">${Array.from({length:6},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</span> <b>${n}</b>`:'<span class="fnt">not supplied</span>';
+  const slb=(raw,v)=>v==null?'':`<span class="slp ${v>0?'up':v<0?'dn':'eq'}">${v>0?'↗':v<0?'↘':'→'} ${esc(typeof raw==='string'?raw:sgn(raw,2,'%/d'))}</span>`;
+  const em=(lbl,d,raw,v)=>`<div><span class="fnt">${lbl}</span><b class="${cls(d)}">${isNum(d)?(d>=0?'Above ':'Below ')+sgn(d,2,'%'):'–'}</b>${slb(raw,v)}</div>`;
+  return `<div class="ixc"><div class="top"><span class="sym">${esc(s)}</span>${isNum(ix.close)?`<span class="px">${num(ix.close,2)}</span>`:''}${isNum(ix.chgPct)?`<span class="d ${cls(ix.chgPct)}">${sgn(ix.chgPct,2,'%')}</span>`:''}<span class="mut" style="margin-left:auto;font-size:calc(11.5px*var(--fs))">Dist. days ${dots}</span></div>
+   ${ix.closes?`<div style="margin:6px 0 2px">${spark(ix.closes,300,46,{fluid:true,color:(ix.d20??0)>=0?'var(--up)':'var(--dn)',sw:1.8})}</div>`:''}${bullet(ix)}
+   <div class="kv2">${em('vs 10EMA',ix.d10,ix.slope10,ix.s10)}${em('vs 20EMA',ix.d20,ix.slope20,ix.s20)}</div></div>`};
+ const fg=b.fearGreed||{},pc=b.putCall||{},nh=b.newHighsLows,br=b.breadth||{},ud=b.upDownVol||{},ae=b.aboveEma||{},aeHist=Array.isArray(ae.ema20);
+ const aeTile=n=>{const a=ae['ema'+n],v=lastv(a),c=Array.isArray(a)?(a.length>1?a[a.length-1]-a[a.length-2]:null):ae['chg'+n];return `<div class="kpi"><div class="k">Above ${n}EMA</div><div class="v ${isNum(v)?(v>=50?'up':'dn'):''}">${isNum(v)?num(v,1)+'%':'–'}</div><div class="s">${isNum(c)?sgn(c,1,' pts'):''}</div></div>`};
+ const bfly=(lbl,a,z)=>{const m=Math.max(1,a,z);return `<div class="bfly"><span class="mut">${lbl}</span><div class="lb"><i style="right:0;width:${a/m*100}%;background:var(--up)"></i><span style="right:4px;color:#fff">${a}</span></div><div class="lb"><i style="left:0;width:${z/m*100}%;background:var(--dn)"></i><span style="left:4px;color:#fff">${z}</span></div><span class="d ${a>=z?'up':'dn'}" style="text-align:right">${a-z>0?'+':''}${a-z}</span></div>`};
+ const brCard=(k,o)=>{if(!o)return '';const tot=(o.adv||0)+(o.dec||0),ap=tot?o.adv/tot*100:null,ad=o.dec?o.adv/o.dec:null;
+  return `<div class="brc"><div class="brh"><b>${k}</b><span class="${(ap??50)>=50?'up':'dn'}" style="font-size:calc(20px*var(--fs));font-weight:800">${num(ap,1)}%</span><span class="fnt">advancers</span></div>
+  <div class="udb"><i style="width:${ap||0}%"></i></div><div class="brs"><span>${o.adv??'–'} / ${o.dec??'–'}</span><span>A/D <b class="${(ad??1)>=1?'up':'dn'}">${num(ad,2)}×</b></span><span>Vol <b class="${cls(o.volChg)}">${sgn(o.volChg,2,'%')}</b></span>${isNum(ud[k.toLowerCase()])?`<span>U/D vol <b>${num(ud[k.toLowerCase()],2)}</b></span>`:''}</div></div>`};
+ const vchg=isNum(b.vix?.chgPct)?sgn(b.vix.chgPct,2,'%'):sgn(b.vix?.chg),vcl=cls(-(isNum(b.vix?.chgPct)?b.vix.chgPct:b.vix?.chg));
+ const ord=['1M','3M','6M','1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'],Ys=[...(b.yields||[])].sort((a,c)=>ord.indexOf(a.tenor)-ord.indexOf(c.tenor));
+ const yc=y=>isNum(y.chgBp)?[sgn(y.chgBp,0,' bp'),cls(-y.chgBp)]:[sgn(y.chgPct,2,'%'),cls(-y.chgPct)];
+ const p=ms.pulse||{},hasPulse=Array.isArray(p.breakouts)&&p.breakouts.length,up=sa.upOnVol,dn=sa.downOnVol;
+ return `<div class="ph"><h2>Market Health<span class="hz2">大市健康</span></h2><p>Each card shows how fresh its data is — amber/red dates mean that feed needs refreshing.</p></div>
+ <div class="grid g12">
+  <div class="card s4"><h3>${H('Exposure','建議持倉')}${asof(ms.asOf,'MarketSurge')}</h3>${gauge(ex.pct,{label:'%',sub:ex.range||'',bands:[[0,40,'var(--dn)'],[40,60,'var(--warn)'],[60,100,'var(--up)']]})}
+   ${ex.prevRange?`<div class="cap" style="text-align:center;margin:2px 0 6px">was ${esc(ex.prevRange)}</div>`:''}${ex.bigPicture_en||ex.bigPicture_zh?`<div class="bp" style="text-align:center">${L(ex.bigPicture_en,ex.bigPicture_zh)}</div>`:''}</div>
+  <div class="card s4"><h3>${H('Regime checklist','大市檢查表')}<span class="pill ${rg.lv||'a'}" style="margin-left:auto">${rg.n}/${rg.tot} ${rg.label}</span></h3>
+   ${rg.chk.map(c=>`<div class="chk"><span class="ok ${c.ok===true?'up':c.ok===false?'dn':'fnt'}">${c.ok===true?'✓':c.ok===false?'✕':'–'}</span><span>${L(c.en,c.zh)}</span><span class="mut">${esc(c.val)}</span></div>`).join('')}</div>
+  <div class="card s4"><h3>${H('Sentiment','市場情緒')}${asof(pc.asOf||b.asOf,'Put/Call')}</h3>${gauge(fg.value,{sub:`Fear & Greed · ${fg.label||''}`,bands:[[0,25,'var(--dn)'],[25,45,'var(--warn)'],[45,55,'var(--faint)'],[55,75,'var(--up)'],[75,100,'var(--warn)']]})}
+   <div class="kpis" style="margin:8px 0 0;grid-template-columns:repeat(3,1fr)">
+    <div class="kpi"><div class="k">VIX</div><div class="v">${num(b.vix?.value,2)}</div><div class="s ${vcl}">${vchg}</div></div>
+    <div class="kpi" data-tip="Total put/call. Above 1.0 = fear, below 0.7 = complacency"><div class="k">PCC</div><div class="v">${num(pc.pcc,3)}</div></div>
+    <div class="kpi" data-tip="Equity-only put/call"><div class="k">PCCE</div><div class="v">${num(pc.pcce,3)}</div></div></div></div>
+  ${ic?.items?.length?`<div class="card s12"><h3>${H('Index close','指數收市')}${asof(ic.date)}</h3><div class="mchips">${ic.items.map(x=>`<span class="mc ${cls(x.chgPct)}"><small>${esc(x.name)}</small><b>${sgn(x.chgPct,2,'%')}</b><small>${num(x.close,2).replace(/\B(?=(\d{3})+(?!\d))/g,',')}</small></span>`).join('')}</div></div>`:''}
+  ${ixs.map(s=>`<div class="${span}"><div class="card"><h3>${H(s+' vs moving averages',s+' 與均線')}${asof(b.asOf)}</h3>${ixCard(s)}</div></div>`).join('')}
+  <div class="card s6"><h3>${H('Stock action','個股動向')}${asof(ms.asOf,'MarketSurge')}</h3>
+   <div class="kpis" style="margin:0;grid-template-columns:repeat(4,1fr)"><div class="kpi"><div class="k">Up on vol</div><div class="v up">${up??'–'}</div></div><div class="kpi"><div class="k">Down on vol</div><div class="v dn">${dn??'–'}</div></div><div class="kpi"><div class="k">Near pivot</div><div class="v">${sa.nearPivot??'–'}</div></div><div class="kpi"><div class="k">Breaking out</div><div class="v">${sa.breakingOut??'–'}</div></div></div>
+   ${isNum(up)&&isNum(dn)&&up+dn?`<div class="udb" style="margin-top:12px"><i style="width:${up/(up+dn)*100}%"></i></div><div class="cap" style="margin:6px 0 0">${up>=dn?`${num(up/Math.max(1,dn),1)}× more stocks up on volume`:`${num(dn/Math.max(1,up),1)}× more stocks down on volume`}</div>`:''}
+   ${hasPulse?`<div class="chart" data-chart="pulse" style="height:190px;margin-top:10px"></div>`:''}</div>
+  <div class="card s6"><h3>${H('% of S&P above EMAs','標普成份股在均線之上')}${asof(ae.asOf||b.asOf)}</h3>${aeHist?`<div class="chart" data-chart="above" style="height:220px"></div>`:''}<div class="kpis" style="margin:${aeHist?'10px':'0'} 0 0;grid-template-columns:repeat(3,1fr)">${[20,50,200].map(aeTile).join('')}</div></div>
+  <div class="card s6"><h3>${H('Breadth','市場廣度')}${asof(b.asOf)}</h3>${brCard('NYSE',br.nyse)}${brCard('Nasdaq',br.nasdaq)}
+   ${nh?`<div class="cap" style="margin-top:10px">New highs vs new lows</div>${nh.nyse?bfly('NYSE',nh.nyse.nh,nh.nyse.nl):''}${nh.nasdaq?bfly('Nasdaq',nh.nasdaq.nh,nh.nasdaq.nl):''}`:'<div class="cap" style="margin-top:10px">New highs / lows: not supplied by the agent.</div>'}</div>
+  <div class="card s6"><h3>${H('Treasury yields','美債孳息')}${asof(b.asOf)}</h3>${Ys.length>=3?curve(Ys):''}
+   <div class="kpis" style="margin:${Ys.length>=3?'8px':'0'} 0 0;grid-template-columns:repeat(${Math.max(1,Ys.length)},1fr)">${Ys.map(y=>{const[t,c]=yc(y);return `<div class="kpi"><div class="k">US ${esc(y.tenor)}</div><div class="v">${num(y.value,3)}%</div><div class="s ${c}">${t}</div></div>`}).join('')||empty()}</div>
+   ${(()=>{const y2=Ys.find(y=>y.tenor==='2Y'),y10=Ys.find(y=>y.tenor==='10Y');if(!y2||!y10)return '';const s=(y10.value-y2.value)*100;return `<div class="cap" style="margin-top:8px">2s10s spread <b class="${s>=0?'up':'dn'}">${sgn(s,0,' bp')}</b></div>`})()}</div>
+ </div>`};
+
+/* ---- Agent data */
+function counts(k){const d=S.data[k];if(!d)return 'not loaded';
+ if(k==='marketsurge')return `${(d.groups||[]).length} groups · exposure ${d.exposure?.range||d.exposure?.pct||'–'}`;
+ if(k==='briefing')return `${(d.gaps||[]).length} catalysts · ${(d.scanx?.up||[]).length+(d.scanx?.down||[]).length} early gappers · ${(d.earnings?.reported||[]).length} results`;
+ if(k==='sec')return `${(d.filings||[]).length} filings`;
+ if(k==='x')return `${(d.themes||[]).length} themes · ${(d.alerts||[]).length} alerts`;
+ if(k==='broad')return `${(d.indexes||[]).length} indexes · ${(d.yields||[]).length} yields`;
+ if(k==='rrg')return `${(d.panels||[]).length} panels · ${(d.panels||[]).reduce((a,p)=>a+(p.series||[]).length,0)} ETFs`;return ''}
+const SCHEMA={
+ marketsurge:['<code>asOf, weekEnding, rsAsOf</code>','<code>groups[]</code>: <code>name, rsRating, rank{thisWeek, lastWeek, m1, m3, m6}, leaders[] ("SN" or {ticker, rs})</code>','<code>exposure</code>: <code>range, pct, prevRange, bigPicture_en, bigPicture_zh</code>','<code>stockAction</code>: <code>upOnVol, downOnVol, nearPivot, breakingOut</code>','<code>distDays</code>: <code>{SPY:{count}, QQQ:{count}}</code> · <code>indexCloses{date, items[{name, close, chgPct}]}</code>'],
+ briefing:['<code>session, asOf</code>','<code>morning</code>: <code>time, bottomLine_en, bottomLine_zh</code> (one sentence each), <code>futures[{name, chg, level}], econ[{name, actual, est, prior}], overseas[{name, chg}], bullets_en[], bullets_zh[]</code>','<code>scanx</code>: <code>time, up[{ticker, gap}], down[{ticker, gap}]</code>','<code>gaps[]</code>: <code>ticker, gap, tags[], headline_en, headline_zh</code> (≤ 20 words), <code>detail_en, detail_zh, pending, pendingNote, ref</code>','<code>earnings.reported[]</code>: <code>ticker, date, session, eps{actual, est}, rev{actual, est} ($M), guidance (Above|In line|Below|Mixed|Raised|Lowered), guide_en, guide_zh, reaction, takeaway_en, takeaway_zh</code>','<code>earnings.whispers</code>: <code>week, top[], imageUrl, days[{date, bmo[], amc[]}]</code>'],
+ sec:['<code>filings[]</code>: <code>ticker, form, item, date, type, grade (A|B|C|null), impact (1|0|-1), seller, summary_en, summary_zh</code>'],
+ x:['<code>themes[]</code>: <code>theme, theme_zh, mentions, chg, sent, tickers[], note_en, note_zh</code>','<code>alerts[]</code>: <code>time, ticker, sev, sent, text_en, text_zh</code> · <code>tickers{TICKER: sentiment}</code>'],
+ broad:['<code>indexes[]</code>: <code>symbol, vs10, vs20</code> (% from EMA) <code>slope10, slope20</code> ("rising"|"falling") — or <code>close, ema10, ema20</code>','<code>vix{value, chgPct}, fearGreed{value, label}, putCall{pcc, pcce, asOf}</code>','<code>aboveEma{asOf, ema20, ema50, ema200, chg20…}</code> (numbers or 15-day arrays)','<code>breadth{nyse{adv, dec, volChg}, nasdaq{…}}, newHighsLows{nyse{nh, nl}…}, yields[{tenor, value, chgPct}]</code>'],
+ rrg:['<code>panels[]</code>: <code>id, title, title_zh, series[{sym, name, tail[[rsRatio, rsMomentum], …]}]</code> — oldest point first, last point = today']};
+PAGES.data=()=>`<div class="ph"><h2>Data &amp; History<span class="hz2">數據及歷史</span></h2><p>Agents save JSON files to your Google Drive folder; this page shows what was loaded, what was missing, and the last 31 trading days.</p></div>
+ ${STORAGE_OK?'':`<div class="pendbox" style="margin-bottom:12px">Browser storage is blocked here — data lasts until you close this page.</div>`}
+ <div class="grid g12" style="margin-bottom:14px">
+  <div class="card s5"><h3>${H('Data connection','數據連接')}</h3>
+   ${CONN.url?`<div class="row"><span class="nm">Data API</span><span class="${CONN.key?'up':'wn'}">${CONN.key?'Connected':'Locked'}</span></div>
+   <div class="row"><span class="nm">This device</span><span class="mut">${CONN.remember?'remembers the passcode':'asks every visit'}</span></div>
+   <div class="row"><span class="nm">Viewing</span><span class="mut">${S.view?.date?fmtDay(S.view.date,{weekday:'short',day:'numeric',month:'short'})+(S.view.latest?' (latest)':' (past day)'):'—'}</span></div>
+   <div class="btns">${CONN.key?`<button class="btn" data-act="refresh">Refresh now</button><button class="btn" data-act="lock">Lock</button>`:`<button class="btn pri" data-act="connect">Unlock</button>`}<button class="btn" data-act="changeapi">Change API URL</button></div>`
+   :`<div class="cap">Not connected. Set up the Apps Script data API (see the setup guide), then connect.</div><div class="btns"><button class="btn pri" data-act="connect">Connect data API</button></div>`}</div>
+  <div class="card s7"><h3>${H('History · last 31 trading days','歷史紀錄')}</h3>${histTable()}</div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:14px">
+ ${Object.entries(KINDS).map(([k,K])=>{const m=S.meta[k]||{},a=S.data[k]?.asOf,hrs=ageH(a),c=hrs==null?'':hrs<30?'g':hrs<80?'a':'r',bad=(m.warn||[]).some(w=>/^(REJECTED|UNREADABLE)/.test(w));
+  return `<div class="agc"><div class="hd"><span class="ico">${K.ico}</span><div><div class="nm">${K.name}</div><div class="ds">${K.desc}</div></div></div>
+  <div class="st"><span><i class="dot ${bad?'r':c}"></i> ${S.data[k]?'As of '+fmtTs(a):bad?'<b class="dn">Not loaded — file has errors</b>':'No file'}</span>${S.data[k]?`<span>${counts(k)}</span>`:''}
+  ${m.source&&m.source!=='none'?`<span class="fnt" style="word-break:break-all">${esc(m.source)}${m.carried?` <span class="wn">· carried from ${esc(fmtDay(m.fileDate,{day:'numeric',month:'short'}))}</span>`:''}</span>`:''}
+  ${(m.warn||[]).length?`<span class="${bad?'dn':'wn'}" data-tip="${esc(m.warn.join('\n'))}">⚠ ${esc(m.warn[0])}${m.warn.length>1?` (+${m.warn.length-1})`:''}</span>`:''}</div></div>`}).join('')}</div>
+ <div class="grid g12">
+  <div class="card s8"><h3>${H('Test a file by hand','手動測試')}</h3><div class="cap">Paste an agent's JSON to check it before the agent saves it to Drive. This only changes what this device shows; it never writes to Drive.</div>
+   <div class="drop" id="drop">Drop .json files here · or <label class="btn" style="margin-left:6px">Choose files<input type="file" id="fileIn" multiple accept=".json,application/json,text/plain" hidden></label></div>
+   <textarea class="paste" id="paste" spellcheck="false" placeholder='Paste one agent file, e.g. {"agent":"briefing","asOf":"2026-12-11T08:15:00-05:00", …}'></textarea>
+   <div class="btns"><button class="btn pri" data-act="loadpaste">Validate &amp; show</button><button class="btn" data-act="clearpaste">Clear</button>${CONN.key?`<button class="btn" data-act="refresh">Back to Drive data</button>`:''}</div>
+   <div class="log" id="log">${LOG.map(l=>`<div class="${l.c}">${esc(l.m)}</div>`).join('')}</div></div>
+  <div class="card s4"><h3>${H('Agent output format','輸出格式')}</h3><div class="cap">Full rules and examples are in the setup guide.</div>
+   ${Object.entries(KINDS).map(([k,K])=>`<details class="sch"><summary>${K.name} <span class="fnt">· ${k}_YYYY-MM-DD_HHMM.json</span></summary><ul class="fl">${SCHEMA[k].map(s=>`<li>${s}</li>`).join('')}</ul></details>`).join('')}
+   <div class="btns"><button class="btn" data-act="export">Export what's shown</button><button class="btn" data-act="reset">Clear this device</button></div></div>
+ </div>`;
+
+
+/* ===================================================================== data API · login · history */
+const CONN_KEY='swingdesk.conn.v1';
+let CONN={url:'',key:'',remember:false};
+try{const c=JSON.parse(localStorage.getItem(CONN_KEY)||'null');if(c){CONN.url=c.url||'';CONN.remember=!!c.remember;CONN.key=c.remember?(c.key||''):(sessionStorage.getItem(CONN_KEY+'.k')||'')}}catch(e){}
+function saveConn(){try{localStorage.setItem(CONN_KEY,JSON.stringify({url:CONN.url,remember:CONN.remember,key:CONN.remember?CONN.key:''}));
+ if(CONN.remember)sessionStorage.removeItem(CONN_KEY+'.k');else sessionStorage.setItem(CONN_KEY+'.k',CONN.key||'')}catch(e){}}
+const persistOK=()=>!CONN.url||CONN.remember;
+async function api(action,extra={}){if(!CONN.url)throw new Error('No data API URL set');
+ let r;try{r=await fetch(CONN.url,{method:'POST',body:JSON.stringify({action,key:CONN.key,...extra})})}catch(e){throw new Error('Network error — check the URL and your connection')}
+ let j;try{j=await r.json()}catch(e){throw new Error('That URL did not return data. Use the Web app URL ending in /exec, deployed with access "Anyone".')}
+ if(!j.ok)throw new Error(j.error||'Request failed');return j}
+async function refreshIndex(){const j=await api('index');S.hist={dates:j.dates||[],at:new Date().toISOString()};DATA_DIRTY=true}
+function setBusy(b){const h=$('#hbar');if(h)h.classList.toggle('busy',b)}
+async function loadDay(date){const ds=S.hist?.dates||[];if(!date)date=ds[0]?.date;const now=new Date().toISOString();
+ if(!date){S.data={};Object.keys(KINDS).forEach(k=>S.meta[k]={source:'none',loadedAt:null,warn:[]});S.view={date:null,latest:true,at:now};DATA_DIRTY=true;derive();render();toast('Connected — no agent files in the folder yet');return}
+ setBusy(true);
+ try{const j=await api('day',{date});const nd={};
+  for(const k of Object.keys(KINDS)){const o=j.data?.[k],fi=j.files?.[k]||{};
+   if(!o){S.meta[k]={source:'none',loadedAt:null,warn:j.errors?.[k]?['UNREADABLE: '+j.errors[k]]:[]};continue}
+   const{er,wa}=validate(k,o);
+   if(er.length){S.meta[k]={source:fi.name||'drive',loadedAt:now,warn:['REJECTED: '+er.join('; ')],fileDate:fi.date};continue}
+   nd[k]=o;S.meta[k]={source:fi.name||'drive',loadedAt:now,warn:wa,carried:!!fi.carried,fileDate:fi.date}}
+  S.data=nd;S.view={date,latest:date===ds[0]?.date,at:now};DATA_DIRTY=true;derive();render()}
+ finally{setBusy(false)}}
+function showGate(msg){const g=$('#gate');g.hidden=false;$('#gUrl').value=CONN.url||'';$('#gKey').value='';$('#gRem').checked=CONN.remember;$('#gErr').textContent=msg||'';
+ $('#gUrlWrap').hidden=!!CONN.url;$('#gUrlShow').hidden=!CONN.url;document.body.classList.add('locked');setTimeout(()=>{const f=$(CONN.url?'#gKey':'#gUrl');if(f)f.focus()},60)}
+function hideGate(){$('#gate').hidden=true;document.body.classList.remove('locked')}
+function histbar(){if(!CONN.url||!CONN.key)return S.ui.offline?`<div class="hbar"><span class="fnt">Offline mode — only JSON pasted on this device.</span><span class="sp"></span><button class="btn" data-act="connect">Connect data API</button></div>`:'';
+ const ds=S.hist?.dates||[],cur=S.view?.date,i=ds.findIndex(d=>d.date===cur),n=Object.keys(KINDS).length,past=S.view&&!S.view.latest;
+ return `<div class="hbar ${past?'past':''}" id="hbar"><button class="ibtn" data-act="dayStep" data-v="1" ${i<0||i>=ds.length-1?'disabled':''} data-tip="Earlier day">‹</button>
+ <select id="daySel" class="inp sel" aria-label="Trading day">${ds.map((d,j)=>`<option value="${d.date}" ${d.date===cur?'selected':''}>${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}${j===0?' · latest':''} · ${Object.keys(d.agents||{}).length}/${n}</option>`).join('')||'<option>No files yet</option>'}</select>
+ <button class="ibtn" data-act="dayStep" data-v="-1" ${i<=0?'disabled':''} data-tip="Later day">›</button>
+ ${past?`<span class="pastlbl">Past day</span><button class="btn" data-act="day" data-v="${ds[0]?.date||''}">Back to latest</button>`:`<span class="fnt hupd">${S.view?.at?'updated '+fmtTs(S.view.at):''}</span>`}
+ <span class="sp"></span><button class="ibtn" data-act="refresh" data-tip="Fetch the newest files">⟳</button><button class="btn" data-act="lock" data-tip="Sign out and remove the data saved on this device">Lock</button></div>`}
+function histTable(){const ds=S.hist?.dates||[];if(!ds.length)return `<div class="cap">${CONN.key?'No agent files found in the Drive folder yet.':'Connect the data API to see the 31-day history.'}</div>`;
+ const ks=Object.keys(KINDS);
+ return `<div class="tblw"><table class="tbl htbl"><thead><tr><th class="l">Session</th>${ks.map(k=>`<th class="c" data-tip="${esc(KINDS[k].name)}">${KINDS[k].ico}</th>`).join('')}</tr></thead><tbody>${ds.map(d=>`<tr class="click ${d.date===S.view?.date?'cur':''}" data-act="day" data-v="${d.date}"><td class="l">${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}${d.date===S.view?.date?' <span class="pastlbl" style="color:var(--accent)">viewing</span>':''}</td>${ks.map(k=>{const f=d.agents?.[k];return `<td class="c">${f?`<span class="hok" data-tip="${esc(f.name)}">✓${f.time?`<small>${f.time.slice(0,2)}:${f.time.slice(2)}</small>`:''}</span>`:'<span class="fnt">·</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="cap" style="margin-top:6px">✓ = file saved that day (New York time shown). · = no file: the dashboard uses that agent's latest earlier file, up to 7 days old, and marks it as carried over.</div>`}
+async function boot(){derive();render();
+ if(!CONN.url){if(!Object.keys(S.data).length&&!S.ui.offline)showGate();return}
+ if(!CONN.key){showGate();return}
+ try{await refreshIndex();await loadDay(S.view&&!S.view.latest?S.view.date:null)}
+ catch(e){if(/passcode/i.test(e.message)){CONN.key='';saveConn();showGate(e.message)}else toast('Could not reach the data API: '+e.message)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CONN.url&&CONN.key&&S.view?.latest&&Date.now()-Date.parse(S.view.at||0)>10*60e3)ACT.refresh()});
+
+/* ===================================================================== drawers */
+function openDrawer(html){$('#drawer').innerHTML=html;$('#drawer').classList.add('open');$('#scrim').classList.add('open');$('#drawer').scrollTop=0}
+function closeDrawer(){$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}
+function openGroup(id){const g=D.groups[id];if(!g)return;const cats=D.gaps.filter(x=>g.leaders.some(l=>l.ticker===x.ticker)),secs=g.leaders.flatMap(l=>D.sec[l.ticker]||[]);
+ const lab=['6M','3M','1M','Last wk','This wk'],path=rankPath(g);
+ openDrawer(`<div class="dh"><span class="rkc ${rk(g.today)}" style="font-size:calc(15px*var(--fs))">#${g.today??'–'}</span><div><h2>${esc(g.name)}</h2><div class="fnt">RS ${g.rs??'–'} · ${g.q?{lead:'Leading · accelerating',emerg:'Emerging · turning up',cool:'Leading · cooling',fade:'Fading'}[g.q]:''}</div></div><button class="ibtn x" data-act="close">✕</button></div>
+ <div class="dsec"><h4>Rank path</h4><div style="color:${(g.d3m||0)>=0?'var(--up)':'var(--dn)'}">${spark(path,440,70,{invert:true,fluid:true,sw:2.2,color:'currentColor'})}</div>
+ <table class="tbl" style="margin-top:6px"><tr>${lab.map(l=>`<th style="text-align:center">${l}</th>`).join('')}</tr><tr>${path.map((r,i)=>`<td style="text-align:center"><span class="rkc ${i===4?rk(r):''}">${r??'–'}</span></td>`).join('')}</tr></table>
+ <div style="display:flex;gap:14px;margin-top:8px;flex-wrap:wrap">Δ1W ${dl(g.d1w)} Δ1M ${dl(g.d1m)} Δ3M ${dl(g.d3m)}</div></div>
+ <div class="dsec"><h4>Top RS leaders</h4>${g.leaders.map(l=>{const x=D.xs[l.ticker],gp=D.gaps.find(v=>v.ticker===l.ticker);return `<div class="row">${tkBtn(l.ticker,l.rs)}<span class="nm"></span>${gp?`<span class="d ${cls(gp.gap)}">gap ${sgn(gp.gap,1,'%')}</span>`:''}${x!=null?`<span class="d ${cls(x)}" data-tip="X sentiment">X ${sgn(x,2)}</span>`:''}</div>`}).join('')||'<div class="fnt">No leaders supplied.</div>'}</div>
+ ${cats.length?`<div class="dsec"><h4>Today's catalysts in this group</h4>${cats.map(c=>gapCard(c,Math.max(1,...D.gaps.map(x=>Math.abs(x.gap))))).join('')}</div>`:''}
+ ${secs.length?`<div class="dsec"><h4>SEC filings from leaders</h4>${secs.map(f=>`<div class="row"><b class="tkr">${esc(f.ticker)}</b>${tag(f.type)}<span class="hl">${L(f.summary_en,f.summary_zh)}</span></div>`).join('')}</div>`:''}`)}
+function openTicker(t){const gm=D.t2g[t],gp=D.gaps.find(x=>x.ticker===t),er=D.earn.reported.filter(e=>e.ticker===t),eu=D.earn.upcoming.filter(e=>e.ticker===t),sec=D.sec[t]||[],xs=D.xs[t],al=D.alerts.filter(a=>a.ticker===t),th=D.themes.filter(x=>(x.tickers||[]).includes(t));
+ const none=n=>`<div class="fnt" style="font-size:calc(12px*var(--fs))">No ${n} data for ${esc(t)}.</div>`;
+ openDrawer(`<div class="dh"><h2 style="font-family:var(--mono)">${esc(t)}</h2><span class="fnt">${esc(gp?.name||'')}</span><button class="ibtn x" data-act="close">✕</button></div>
+ <div class="cap">Everything the four agents have on this ticker.</div>
+ <div class="btns" style="margin-top:4px"><a class="btn" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(t)}">TradingView chart ↗</a><a class="btn" target="_blank" rel="noopener" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=${encodeURIComponent(t)}&amp;owner=include&amp;count=40">EDGAR filings ↗</a></div>
+ <div class="dsec"><h4>MarketSurge · group</h4>${gm?`<div class="row click" data-act="grp" data-v="${gm.g.id}"><span class="rkc ${rk(gm.g.today)}">#${gm.g.today}</span><span class="nm">${esc(gm.g.name)}</span><span class="mut">RS ${gm.rs??'–'}</span>${dl(gm.g.d1w)}</div>`:none('group-leader')}</div>
+ <div class="dsec"><h4>Briefing.com · gap</h4>${gp?gapCard(gp,Math.max(1,...D.gaps.map(x=>Math.abs(x.gap)))):none('gap')}</div>
+ <div class="dsec"><h4>Briefing.com · earnings</h4>${er.map(e=>`<div class="row"><span class="fnt">${esc(e.date)} ${esc(e.session||'')}</span><span>EPS ${num(e.eps?.actual,2)} vs ${num(e.eps?.est,2)}</span><span class="tag" style="color:${GUIDE_C[e.guidance]};background:var(--panel2)">${esc(e.guidance||'')}</span><span class="gp ${cls(e.reaction)}">${sgn(e.reaction,1,'%')}</span></div><div style="font-size:calc(12.5px*var(--fs));padding:2px 4px 8px">${L(e.takeaway_en,e.takeaway_zh)}</div>`).join('')}${eu.map(e=>`<div class="row"><span>Next: <b>${fmtDay(e.date)}</b> ${esc(e.session||'')}</span><span class="nm"></span><span class="mut">EPS est ${num(e.epsEst,2)} · ±${num(e.impliedMove)}%</span></div>`).join('')}${!er.length&&!eu.length?none('earnings'):''}</div>
+ <div class="dsec"><h4>SEC filings</h4>${sec.map(f=>`<div class="row"><span class="fnt">${esc((f.date||'').slice(5))}</span><b>${esc(f.form)}${f.item?' '+esc(f.item):''}</b>${tag(f.type)}${gradeChip(f)}</div><div style="font-size:calc(12.5px*var(--fs));padding:2px 4px 8px">${L(f.summary_en,f.summary_zh)}</div>`).join('')||none('SEC filing')}</div>
+ <div class="dsec"><h4>X.com · sentiment</h4>${xs!=null?`<div class="row"><span>Sentiment</span><div style="flex:1">${sentBar(xs)}</div><b class="${cls(xs)}">${sgn(xs,2)}</b></div>`:''}${th.map(x=>`<div class="row"><span class="nm">Theme: ${L(x.theme,x.theme_zh)}</span><span class="d ${cls(x.chg)}">${sgn(x.chg,0,'%')}</span></div>`).join('')}${al.map(a=>`<div class="alert"><span class="fnt">${esc(a.time)}</span><span class="sev" style="color:var(--${a.sev==='high'?'dn':'warn'})">${esc(a.sev)}</span><div>${L(a.text_en,a.text_zh)}</div></div>`).join('')}${xs==null&&!al.length&&!th.length?none('X'):''}</div>`)}
+
+/* ===================================================================== ingest */
+function detectKind(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;if(o.agent&&KINDS[o.agent])return o.agent;
+ const hit=Object.entries(KINDS).filter(([k,K])=>K.need.some(f=>f in o)||K.alt.some(f=>f in o));if(!hit.length)return null;
+ hit.sort((a,b)=>b[1].need.filter(f=>f in o).length-a[1].need.filter(f=>f in o).length);return hit[0][0]}
+function validate(k,o){const er=[],wa=[];const arr=(f,lbl)=>{if(f in o&&!Array.isArray(o[f]))er.push(`${lbl} must be an array`)};
+ if(!o.asOf)wa.push('missing asOf timestamp — freshness cannot be tracked');else if(isNaN(Date.parse(o.asOf)))wa.push('asOf is not a valid date');
+ if(k==='marketsurge'){arr('groups','groups');if(!Array.isArray(o.groups)||!o.groups.length)er.push('groups[] is empty');else{const bad=o.groups.filter(g=>!g.name||!(isNum(g.rank?.thisWeek)||isNum(g.rank?.today))).length;if(bad)er.push(`${bad} group(s) missing name or rank.thisWeek`);
+  const nl=o.groups.filter(g=>!(g.leaders||[]).length).length;if(nl)wa.push(`${nl} group(s) without leaders`);const nr=o.groups.filter(g=>['lastWeek','m1','m3','m6'].some(f=>!isNum(g.rank?.[f]))).length;if(nr)wa.push(`${nr} group(s) missing some timeframe ranks`)}
+  if(!o.exposure)wa.push('no exposure block');if(!o.rsAsOf)wa.push('no rsAsOf date for the RS ranks');}
+ if(k==='briefing'){arr('gaps','gaps');const g=o.gaps||[];const bad=g.filter(x=>!x.ticker||!isNum(x.gap)).length;if(bad)er.push(`${bad} gap item(s) missing ticker or numeric gap`);
+  const nh=g.filter(x=>!x.headline_en).length;if(nh)wa.push(`${nh} item(s) without headline_en — first sentence of detail used`);
+  const lg=g.filter(x=>(x.headline_en||'').split(/\s+/).length>25).length;if(lg)wa.push(`${lg} headline(s) over 25 words — ask the agent to shorten`);
+  const nz=g.filter(x=>!(x.headline_zh||x.detail_zh)).length;if(nz)wa.push(`${nz} item(s) without 繁中 text`);}
+ if(k==='sec'){arr('filings','filings');const bad=(o.filings||[]).filter(f=>!f.ticker||!f.form).length;if(bad)er.push(`${bad} filing(s) missing ticker or form`)}
+ if(k==='x'){arr('themes','themes');arr('alerts','alerts')}
+ if(k==='broad'){arr('indexes','indexes');const bad=(o.indexes||[]).filter(i=>!i.symbol||!(isNum(i.vs20)||isNum(i.close)&&isNum(i.ema20))).length;if(bad)er.push(`${bad} index row(s) need symbol plus vs20 (or close + ema20)`)}
+ if(k==='rrg'){arr('panels','panels');const bad=(o.panels||[]).flatMap(p=>p.series||[]).filter(s=>!s.sym||!Array.isArray(s.tail)||!s.tail.length||s.tail.some(t=>!Array.isArray(t)||!isNum(t[0])||!isNum(t[1]))).length;if(bad)er.push(`${bad} series with a missing sym or malformed tail`)}
+ return{er,wa}}
+function ingestObj(obj,source){const out=[];let items=[];
+ if(Array.isArray(obj))items=obj;else if(obj&&obj.data&&typeof obj.data==='object'&&!obj.agent)items=Object.entries(obj.data).map(([k,v])=>v&&typeof v==='object'?{agent:v.agent||k,...v}:null).filter(Boolean);
+ else if(obj&&!obj.agent&&Object.keys(obj).some(k=>KINDS[k]&&obj[k]&&typeof obj[k]==='object'&&!Array.isArray(obj[k])))items=Object.entries(obj).filter(([k])=>KINDS[k]).map(([k,v])=>({agent:v.agent||k,...v}));
+ else items=[obj];
+ items.forEach(o=>{const k=detectKind(o);if(!k){out.push({c:'er',m:`${source}: not recognised. Expected an "agent" field (marketsurge|briefing|sec|x|broad) or keys like groups / gaps / filings / themes / indexes.`});return}
+  const{er,wa}=validate(k,o);if(er.length){out.push({c:'er',m:`${source} → ${KINDS[k].name}: rejected — ${er.join('; ')}`});return}
+  S.data[k]=o;S.meta[k]={source,loadedAt:new Date().toISOString(),warn:wa};DATA_DIRTY=true;
+  out.push({c:wa.length?'wa':'ok',m:`${source} → ${KINDS[k].name}: loaded (${counts(k)})${wa.length?' · ⚠ '+wa.join('; '):''}`})});
+ return out}
+function ingestText(text,source){if(CONN.key&&S.view)S.view={...S.view,local:true};let obj;try{obj=JSON.parse(text)}catch(e){return[{c:'er',m:`${source}: invalid JSON — ${e.message}`}]}return ingestObj(obj,source)}
+function afterIngest(res){LOG=[...res,...LOG].slice(0,12);derive();save();render();const ok=res.filter(r=>r.c!=='er').length;toast(ok?`${ok} feed(s) loaded`:'Nothing loaded — see messages')}
+async function ingestFiles(files){const res=[];for(const f of Array.from(files)){try{res.push(...ingestText(await f.text(),f.name))}catch(e){res.push({c:'er',m:`${f.name}: ${e.message}`})}}afterIngest(res)}
+function download(name,obj){const b=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ===================================================================== actions & events */
+const tog=(arr,v)=>{const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1)};
+const ACT={
+ nav:v=>{S.ui.page=v;closeDrawer();render();window.scrollTo(0,0)},
+ lang:v=>{S.ui.lang=v;render()},
+ fs:v=>{let i=FSS.indexOf(FS());if(i<0)i=2;i=Math.max(0,Math.min(FSS.length-1,i+(+v)));S.ui.fs=FSS[i];render();toast('Text size '+Math.round(FSS[i]*100)+'%')},
+ theme:()=>{S.ui.theme=S.ui.theme==='dark'?'light':'dark';render()},
+ tk:v=>openTicker(v),grp:v=>openGroup(+v),close:closeDrawer,
+ igsort:v=>{const u=S.ui.ig;if(u.sort===v)u.dir*=-1;else{u.sort=v;u.dir=v==='name'||v[0]==='k'?1:-1}render()},
+ igsortset:v=>{S.ui.ig.sort=v;S.ui.ig.dir=v==='k0'?1:-1;render()},
+ rrgsel:v=>{S.ui.rrgSel=S.ui.rrgSel===v?null:v;if(S.ui.page!=='rotation')S.ui.page='rotation';render()},
+ sector:v=>{tog(S.ui.ig.sectors,v);render()},top25:()=>{S.ui.ig.top25=!S.ui.ig.top25;render()},quick:v=>{S.ui.ig.quick=v;render()},
+ igclear:()=>{S.ui.ig={...clone(UI0.ig),sort:S.ui.ig.sort,dir:S.ui.ig.dir,top25:false};render()},
+ rotscope:v=>{S.ui.rot.scope=v;render()},bump:v=>{S.ui.rot.bump=v;render()},
+ catdir:v=>{S.ui.cat.dir=v;render()},cattag:v=>{tog(S.ui.cat.tags,v);render()},catpend:()=>{S.ui.cat.pend=!S.ui.cat.pend;render()},
+ catmin:v=>{S.ui.cat.min=+v;render()},catsort:v=>{S.ui.cat.sort=v;render()},catclear:()=>{S.ui.cat=clone(UI0.cat);render()},
+ sectype:v=>{tog(S.ui.sec.types,v);render()},
+ loadpaste:()=>{const t=$('#paste').value.trim();if(!t){toast('Paste some JSON first');return}afterIngest(ingestText(t,'pasted'))},
+ clearpaste:()=>{$('#paste').value=''},
+ export:()=>download(`swing-desk-backup-${new Date().toISOString().slice(0,10)}.json`,{app:'swing-desk',v:1,exportedAt:new Date().toISOString(),data:S.data,meta:S.meta}),
+};
+const TOUCH=matchMedia('(hover: none)').matches;
+Object.assign(ACT,{
+ connect:()=>showGate(),
+ changeapi:()=>{CONN.key='';saveConn();showGate();$('#gUrlWrap').hidden=false;$('#gUrlShow').hidden=true;$('#gUrl').focus()},
+ editurl:()=>{$('#gUrlWrap').hidden=false;$('#gUrlShow').hidden=true;$('#gUrl').focus()},
+ unlock:async()=>{const url=$('#gUrl').value.trim(),key=$('#gKey').value;
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){$('#gErr').textContent='Paste the Web app URL from Apps Script (starts with https://script.google.com/ and ends in /exec).';$('#gUrlWrap').hidden=false;$('#gUrlShow').hidden=true;return}
+  if(!key){$('#gErr').textContent='Enter your passcode.';return}
+  CONN={url,key,remember:$('#gRem').checked};$('#gErr').textContent='Checking…';$('#gGo').disabled=true;
+  try{await refreshIndex();saveConn();S.ui.offline=false;hideGate();await loadDay(null)}catch(e){CONN.key='';$('#gErr').textContent=e.message}finally{$('#gGo').disabled=false}},
+ offline:()=>{S.ui.offline=true;hideGate();save();render()},
+ lock:async()=>{CONN.key='';saveConn();S.data={};S.hist=null;S.view=null;Object.keys(KINDS).forEach(k=>S.meta[k]={source:'none',loadedAt:null,warn:[]});
+  if(IDB)await idbPut('data',null);DATA_DIRTY=false;closeDrawer();derive();render();showGate('Locked. The data on this device was removed.')},
+ refresh:async()=>{try{await refreshIndex();await loadDay(S.view&&!S.view.latest?S.view.date:null);toast('Updated')}catch(e){toast(e.message)}},
+ day:v=>{if(!v)return;loadDay(v).then(()=>toast('Showing '+fmtDay(v,{weekday:'short',day:'numeric',month:'short'}))).catch(e=>toast(e.message))},
+ dayStep:v=>{const ds=(S.hist?.dates||[]).map(d=>d.date),i=ds.indexOf(S.view?.date),j=i+(+v);if(i>=0&&j>=0&&j<ds.length)ACT.day(ds[j])},
+ reset:async()=>{S.data={};Object.keys(KINDS).forEach(k=>S.meta[k]={source:'none',loadedAt:null,warn:[]});if(IDB)await idbPut('data',null);LOG=[];derive();render();toast('Cleared this device')}
+});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
+ if(TOUCH){const t=e.target.closest('[data-tip]');if(t&&!a){showTipAt(t);return}if(!a)tip.style.display='none'}
+ if(!a)return;if(a.tagName==='SUMMARY')return;const f=ACT[a.dataset.act];if(f){e.preventDefault();f(a.dataset.v,a,e)}});
+document.addEventListener('input',e=>{const k=e.target.dataset.inp;if(!k)return;
+ if(k==='igq'){S.ui.ig.q=e.target.value;$('#igBody').innerHTML=igBody();$('#igList').innerHTML=igList();$('#igCount').textContent=`${igRows().length} of ${D.groups.length}`;save()}
+ if(k==='catq'){S.ui.cat.q=e.target.value;$('#catCols').innerHTML=catCols();save()}});
+document.addEventListener('change',e=>{if(e.target.id==='daySel'){ACT.day(e.target.value);return}if(e.target.id==='fileIn'&&e.target.files.length){const f=Array.from(e.target.files);e.target.value='';ingestFiles(f)}
+ if(e.target.id==='impIn'&&e.target.files.length){const f=Array.from(e.target.files);e.target.value='';ingestFiles(f)}});
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(!d)return;e.preventDefault();d.classList.remove('over');if(e.dataTransfer.files.length)ingestFiles(e.dataTransfer.files)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('#gate')){e.preventDefault();ACT.unlock();return}if(e.target.matches('input,textarea,select'))return;if(e.key==='Escape')closeDrawer();
+ if(/^[1-7]$/.test(e.key))ACT.nav(NAV[+e.key-1][0]);if(e.key==='l'||e.key==='L'){const o=['en','zh','both'];ACT.lang(o[(o.indexOf(S.ui.lang)+1)%3])}});
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{if(TOUCH)return;const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}
+ tip.innerHTML=esc(t.dataset.tip).replace(/\n/g,'<br>');tip.style.display='block';const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=x+'px';tip.style.top=y+'px'});
+function showTipAt(t){tip.innerHTML=esc(t.dataset.tip).replace(/\n/g,'<br>');tip.style.display='block';const r=t.getBoundingClientRect(),q=tip.getBoundingClientRect();let x=Math.min(innerWidth-q.width-8,Math.max(8,r.left+r.width/2-q.width/2)),y=r.bottom+8;if(y+q.height>innerHeight-70)y=r.top-q.height-8;tip.style.left=x+'px';tip.style.top=Math.max(8,y)+'px';clearTimeout(showTipAt._t);showTipAt._t=setTimeout(()=>tip.style.display='none',3500)}
+addEventListener('scroll',()=>{if(TOUCH)tip.style.display='none'},{passive:true});
+let rsT,lastW=innerWidth;addEventListener('resize',()=>{if(!S.ui.fs&&(lastW<=900)!==(innerWidth<=900)){lastW=innerWidth;renderShell()}lastW=innerWidth});
+addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(drawCharts,120)});
+
+function render(){renderShell();const f=PAGES[S.ui.page]||PAGES.command;try{$('#main').innerHTML=histbar()+f()}catch(e){console.error(e);$('#main').innerHTML=`<div class="card">${empty('Render error: '+e.message+' — check the loaded agent JSON.')}</div>`}drawCharts();save()}
+derive();render();
+initStore().then(boot,boot);
+</script>
+</body>
+</html>
